@@ -38,7 +38,7 @@ export function person({ skin = 0xb97a50, shirt = 0x2463b0, trim = 0xffd257, pan
   }
   [...JOINTS.map(n => J[n]), ...eyes, ...brows, ...Object.values(mouth)].forEach(bake);
   const rig = {
-    root, J, clip: 'idle', speed: 1, t: Math.random() * 9, blink: 2, mood: '', fresh: true, talkFor: 0, reach: null,
+    root, J, clip: 'idle', speed: 1, t: Math.random() * 9, blink: 2, mood: '', fresh: true, talkFor: 0, reach: null, reachL: null,
     face(mood) {
       if (this.mood === mood) return this; this.mood = mood;
       const [tilt, y, mo] = { happy: [0, .365, 'smile'], calm: [0, .36, 'flat'], sad: [-.3, .365, 'frown'], cross: [.35, .345, 'flat'], angry: [.55, .33, 'frown'], shout: [.55, .335, 'open'], shock: [-.15, .4, 'open'], foam: [0, .37, 'foam'], sleep: [-.1, .35, 'flat'] }[mood];
@@ -52,19 +52,20 @@ export function person({ skin = 0xb97a50, shirt = 0x2463b0, trim = 0xffd257, pan
       hips.position.y += (.64 + (p.lift || 0) - hips.position.y) * k;
       this.blink -= dt; if (this.blink < -.12) this.blink = 1.5 + Math.random() * 3;
       if (this.talkFor > 0) { this.talkFor -= dt; const o = this.talkFor > 0 && S(this.t * 23) + S(this.t * 13) > -.3; for (const n in mouth) mouth[n].visible = n === (o ? 'open' : this.mouth === 'open' ? 'flat' : this.mouth); if (this.talkFor <= 0) for (const n in mouth) mouth[n].visible = n === this.mouth; }
-      if (this.reach) solveArm(J, this.reach);
+      if (this.reach) solveArm(J, this.reach); if (this.reachL) solveArm(J, this.reachL, 'l');
       eyes.forEach(e => (e.scale.y = this.mood === 'sleep' ? .12 : this.mood === 'shock' ? 1.3 : this.blink < 0 ? .12 : 1));
     },
   };
   return rig.face('happy');
 }
 
-// Bends his right arm so that the hand lands exactly on a point in the world.
+// Bends an arm (right, or 'l' for left) so that the hand lands exactly on a point in the world.
 const Q = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), A = new THREE.Vector3(), B = new THREE.Vector3();
-function solveArm(J, target) {
-  J.chest.updateWorldMatrix(true, false); A.copy(target); J.chest.worldToLocal(A).sub(J.ar.position); const d = Math.min(.49, Math.max(.08, A.length())); A.normalize();
+function solveArm(J, target, s = 'r') {
+  const up = J['a' + s], low = J['e' + s];
+  J.chest.updateWorldMatrix(true, false); A.copy(target); J.chest.worldToLocal(A).sub(up.position); const d = Math.min(.49, Math.max(.08, A.length())); A.normalize();
   const bend = Math.PI - Math.acos((.125 - d * d) / .125); B.set(0, -.25 - .25 * C(bend), .25 * S(bend)).normalize();
-  J.ar.quaternion.setFromUnitVectors(B, A).premultiply(Q2.setFromAxisAngle(A, -.9)); J.er.quaternion.copy(Q.setFromAxisAngle(B.set(1, 0, 0), -bend));
+  up.quaternion.setFromUnitVectors(B, A).premultiply(Q2.setFromAxisAngle(A, s === 'l' ? .9 : -.9)); low.quaternion.copy(Q.setFromAxisAngle(B.set(1, 0, 0), -bend));
 }
 const stride = (t, f, a, bend) => {
   const k = S(t * f), c = C(t * f);
@@ -119,7 +120,7 @@ export const LOOKS = {
 export function updatePeople(dt) { lalit.update(dt); folk.forEach(p => p.update(dt)); }
 
 // ---------- Lalit ----------
-const kit = person({ num: '5' }, null), night = person({ shirt: 0x9ed0c4, trim: 0xffffff, pants: 0x7fb3c9, shoe: 0xb97a50 }, null), smart = person({ shirt: 0x1b3358, trim: 0xe5d9c0, pants: 0x6b5a48, shoe: 0x5a3322, style: 'neat' }, null), rigs = { kit, pyjama: night, date: smart }, root = new THREE.Group(); root.add(kit.root, night.root, smart.root); scene.add(root); night.root.visible = smart.root.visible = false; let custom = false;
+const kit = person({ num: '5' }, null), night = person({ shirt: 0x9ed0c4, trim: 0xffffff, pants: 0x7fb3c9, shoe: 0xb97a50 }, null), home = person({ num: '5', style: 'neat' }, null), smart = person({ shirt: 0x1b3358, trim: 0xe5d9c0, pants: 0x6b5a48, shoe: 0x5a3322, style: 'neat' }, null), rigs = { kit, pyjama: night, date: smart, home }, root = new THREE.Group(); root.add(kit.root, night.root, smart.root, home.root); scene.add(root); night.root.visible = smart.root.visible = home.root.visible = false; let custom = false;
 // The phone in his hand: seen only while he is on it
 const mobiles = Object.values(rigs).map(q => { const g = live(group(q.J.er)); box(.085, .17, .022, 0x14181d, 0, 0, 0, g); box(.07, .145, .024, glow(0x8fe0ff), 0, 0, .002, g); g.position.set(.02, -.3, .07); g.rotation.x = .25; g.visible = false; return g; });
 export const lalit = {
@@ -136,8 +137,16 @@ export const lalit = {
   },
   update(dt) { this.rig.update(dt); this.mixer?.update(dt); const on = /phone|callbed/.test(this.clip); for (const m of mobiles) m.visible = on; },
 };
-onNewWorld(() => { folk.length = 0; root.position.set(0, 0, 0); root.rotation.set(0, 0, 0, 'XYZ'); root.scale.set(1, 1, 1); root.visible = true; for (const r of [kit, night, smart]) { r.fresh = true; r.reach = null; r.talkFor = 0; r.J.hl.clear(); r.J.hr.clear(); }      // empty hands: the bat from the ground must not come along to the next place
+onNewWorld(() => { folk.length = 0; root.position.set(0, 0, 0); root.rotation.set(0, 0, 0, 'XYZ'); root.scale.set(1, 1, 1); root.visible = true; for (const r of [kit, night, smart, home]) { r.fresh = true; r.reach = r.reachL = null; r.talkFor = 0; r.J.hl.clear(); r.J.hr.clear(); }      // empty hands: the bat from the ground must not come along to the next place
   lalit.play('idle'); lalit.face('happy'); });
+
+// After a day of cricket: hair standing up and dust on the face. Lies on top of any of his looks, piece by piece, so it can be combed and washed away.
+export function mess(rig, hair = true, dust = true) {
+  const g = live(group(rig.J.head)), tufts = [], dirt = [];
+  if (hair) [[0, .52, .1, .5], [-.12, .5, .09, .9], [.13, .5, .06, -.5], [-.07, .54, -.05, .3], [.08, .54, -.08, -.6], [-.2, .45, 0, 1.2], [.2, .45, 0, -1.2], [0, .53, .02, -.1]].forEach(([x, y, z, r]) => { const q = live(group(g)); q.position.set(x, y - .05, z); q.rotation.set(z > 0 ? .6 : -.3, 0, r); cyl(.004, .07, .22, 0x1b1412, 0, .08, 0, q, 7); tufts.push(bake(q)); });
+  if (dust) [[-.14, .17, .205, 1.3], [.15, .2, .2, 1.1], [.06, .4, .19, 1.2], [-.1, .4, .185, .9], [.03, .06, .19, 1]].forEach(([x, y, z, k]) => { const q = live(group(g)); q.position.set(x, y, z); q.rotation.y = x * 4; ball(.045, 0x5d3f26, 0, 0, 0, q, k, .7 * k, .35); ball(.03, 0x6d4a2c, .04, .025, 0, q, k, .8, .35); dirt.push(bake(q)); });
+  return { tufts, dirt, remove: () => g.removeFromParent() };
+}
 
 // Optional: put your own character at public/models/lalit.glb and it replaces the built-in one.
 (async () => {
@@ -148,7 +157,7 @@ onNewWorld(() => { folk.length = 0; root.position.set(0, 0, 0); root.rotation.se
     console.info('lalit.glb clips:', animations.map(a => a.name));
     const b = new THREE.Box3().setFromObject(m), k = 1.75 / (b.max.y - b.min.y); m.scale.multiplyScalar(k); m.position.y -= b.min.y * k;
     m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
-    custom = true; kit.root.visible = night.root.visible = smart.root.visible = false; root.add(m);
+    custom = true; kit.root.visible = night.root.visible = smart.root.visible = home.root.visible = false; root.add(m);
     if (animations.length) { lalit.mixer = new THREE.AnimationMixer(m); animations.forEach(a => (lalit.actions[a.name.toLowerCase()] = lalit.mixer.clipAction(a))); }
     const c = lalit.clip; lalit.clip = ''; lalit.play(c);
   } catch (e) { console.warn('Could not load lalit.glb, keeping the built-in Lalit', e); }

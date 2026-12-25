@@ -1,10 +1,12 @@
 // The evening after cricket: Ria calls, and Lalit had forgotten the date. Films, order of play and the two endings.
 // Everything he does well gives points (G.date.pts). Below DATE.need she is sitting with someone else.
-import { play, convo, caption, wide, idle, rest } from './scenes.js';
-import { look, box, live, group, puff, shake, sky } from './stage.js';
-import { chaiClub, glass, roadWorld, vehicle, bathroom, bouquet, flowerStall, cafe } from './props.js';
+import { play, convo, caption, wide, idle, rest, seat } from './scenes.js';
+import { bedroom } from './bedroom.js';
+import { buzz, rumble } from './haptics.js';
+import { look, box, ball, glow, live, group, bake, still, newWorld, puff, shake, sky } from './stage.js';
+import { chaiClub, glass, roadWorld, vehicle, building, clouds, tree, lamp, dog, bouquet, flowerStall, cafe } from './props.js';
 import { street } from './tasks/run.js';
-import { lalit, extra, faces, LOOKS } from './people.js';
+import { lalit, mess, extra, faces, LOOKS } from './people.js';
 import { chatWith, closePhone } from './phone.js';
 import { sfx, music, ambience } from './audio.js';
 import { RULES, DATE, DATE_TASKS, RIA_CALL, MONEY_CALL, DATE_ENDINGS } from './data.js';
@@ -26,16 +28,47 @@ async function chai() {
 }
 function chaiIdle() { const sam = club(); sam.play('chat'); lalit.play('phonesit'); lalit.face('shock'); idle(() => { const w = wide(); look(w < 1.2 ? .6 : -.6, 1.6, 3.4 * w, w < 1.2 ? .5 : -.7, 1, 0); }); }
 async function cabHome() {
-  roadWorld(); const r = lalit.root, cab = vehicle('hatch', undefined, 0xf2c230), w = wide(), c = convo(.3, [['lalit', "Bhaiya, Boys' Hostel! Jaldi!"]]); lalit.play('wave'); lalit.face('shout'); r.position.set(1.1, .1, -5.4); const go = Math.max(2.1, c.end);
+  roadWorld(); const r = lalit.root, cab = vehicle('auto'), w = wide(), c = convo(.3, [['lalit', "Bhaiya, Boys' Hostel! Jaldi!"]]); lalit.play('wave'); lalit.face('shout'); r.position.set(1.1, .1, -5.4); const go = Math.max(2.1, c.end);
   await play(go + 2, '', (t, once) => {
-    c.tick(t, once); const come = 1 - (1 - part(t, .1, 1.4)) ** 3, off = part(t, go + .3, go + 2); cab.g.position.set(mixN(-13, 1.1, come) + off * off * 16, 0, -4); cab.roll(come < 1 || off ? .12 : 0); once('horn', .8, () => sfx('horn'));
+    c.tick(t, once); const come = 1 - (1 - part(t, .1, 1.4)) ** 3, off = part(t, go + .3, go + 2); cab.g.position.set(mixN(-13, 1.1, come) + off * off * 16, 0, -4); cab.roll(come < 1 || off ? .12 : 0); if (t > go) rumble(.25 + off * .5); once('horn', .8, () => sfx('horn'));
     const k = part(t, go - .5, go); r.position.set(1.1, .1 + Math.sin(k * Math.PI) * .5, mixN(-5.4, -4.2, k)); r.scale.setScalar(1 - k * .5); once('hop', go - .5, () => lalit.play('jump')); once('in', go, () => { r.visible = false; sfx('door'); }); once('eng', go + .3, () => sfx('engine')); look(-1, 2, 1 + (w - 1) * 5, .9, .9, -4.6);
   });
 }
-async function groom() {
-  bathroom(); const r = lalit.root, w = wide(), c = convo(1.7, [['lalit', 'Muh dhona, baal set. Ab shirt!']]); r.position.set(0, 0, 0); lalit.play('search'); lalit.face('sleep'); sfx('water');
-  await play(c.end + .5, '', (t, once) => {
-    c.tick(t, once); for (let i = 0; i < 4; i++) once('w' + i, .2 + i * .3, () => { sfx('splash'); puff(0, 1.2, .35, { c: 0xbfeaf7, n: 9, size: .035, speed: 1.4, up: 1.3, gravity: 6 }); }); once('up', 1.5, () => { lalit.play('mirror'); lalit.face('happy'); }); look(Math.sin(t) * .04, 1.42, 1.7 * w, 0, 1.25, 0);
+// The ride home, seen from the back seat. The controller or phone shakes with the engine and the road.
+async function ride() {
+  const c = seat(), w = wide(); let x = 8; ambience(.8); await play(3.6, '', (t, once) => { const v = 5 + 6 * ease(part(t, 0, 1.4)) - 9 * ease(part(t, 2.9, 3.6)); x += v * .0166; c.at(x, t, v, 1); c.eye(t, Math.sin(t * .9) * .7 + (w > 1 ? .9 : 0)); once('h1', .7, () => sfx('horn')); once('eng', .1, () => sfx('engine')); once('h2', 2, () => sfx('horn')); once('br', 3, () => { sfx('drag'); shake(.1); }); }); ambience(0);
+}
+// The hostel from the street, with a real door
+function hostel() {
+  newWorld(); clouds(); still(() => { box(60, .1, 5, 0xd9c9a3, 0, -.05, -1.5); box(60, .1, 7, 0x59646f, 0, -.09, 4.5); box(60, .12, .2, 0xf2efe6, 0, 0, 1); for (let i = 0; i < 20; i++) box(1.4, .02, .1, 0xffffff, i * 3 - 28, -.03, 4.5); building(0, -6, 9, 7.4, 4, 0xe2b36a, { name: "BOYS' HOSTEL", board: '#1f6b3f' }); building(-9.5, -6, 7, 5.8, 4, 0x8fb0a8, { name: 'XEROX', awning: 0x2463b0 }); building(9.5, -6, 7, 6.4, 4, 0xd98a6a, { name: 'DOSA', awning: 0xd8402f }); box(1.5, 2.1, .12, glow(0xffdf9a), -1.98, 1.05, -3.93); for (const s of [-.85, .85]) box(.16, 2.3, .3, 0x6d4526, -1.98 + s, 1.15, -3.9); box(1.9, .18, .34, 0x6d4526, -1.98, 2.3, -3.9); box(2.2, .16, .8, 0xc9b78e, -1.98, .05, -3.5); tree(4.6, -2.6, .9); tree(-6, -2.6, 1); lamp(6.6, -.2); lamp(-7.6, -.2); });
+  const door = live(group()); door.position.set(-2.72, 0, -3.82); box(1.46, 2.1, .08, 0x3fa7b5, .73, 1.12, 0, door); for (const y of [.65, 1.6]) box(1, .7, .1, 0x5bbccb, .73, y, 0, door); ball(.06, 0xf2c230, 1.3, 1.1, .08, door); return bake(door);
+}
+// Out of the auto, through the door, and into his room at full speed
+async function rushIn() {
+  let door = hostel(); const w = wide(), a = vehicle('auto'), r = lalit.root; lalit.wear('kit'); lalit.face('shout'); r.visible = false; const step = (t, n) => Math.floor(t * n) !== Math.floor((t - .017) * n);
+  const quit = await play(2.7, '', (t, once) => {
+    const come = 1 - (1 - part(t, 0, .6)) ** 2; a.g.position.set(mixN(-7, 1.2, come), 0, 2.2); a.roll(come < 1 ? .15 : 0); a.g.rotation.z = -.06 * Math.sin(part(t, .5, .9) * Math.PI); if (t < .9) rumble(.5 - t * .4); once('br', .5, () => { sfx('drag'); sfx('horn'); }); once('out', .75, () => { r.visible = true; lalit.play('jump'); sfx('jump'); });
+    if (t > .75) { const h = part(t, .75, 1.1), k = part(t, 1.1, 2.15); r.position.set(mixN(mixN(1, .2, h), -1.98, k), Math.sin(h * Math.PI) * .5, mixN(mixN(1.7, .4, h), -4.3, k)); r.rotation.y = Math.atan2(-2.2, -4.7); } once('run', 1.1, () => { lalit.play('scramble'); buzz('step'); }); if (t > 1.1 && t < 2.1 && step(t, 9)) { sfx('step'); puff(r.position.x, .07, r.position.z, { n: 3, size: .09 }); }
+    door.rotation.y = -1.7 * ease(part(t, 1.75, 1.95)) * (1 - ease(part(t, 2.25, 2.4))); once('open', 1.75, () => sfx('door')); once('gone', 2.15, () => (r.visible = false)); once('slam', 2.4, () => { sfx('thud'); shake(.22); buzz('hit'); puff(-2, .3, -3.4, { n: 12, size: .13, speed: 2 }); }); look(2.6, 2.5, 7.5 * w, -.8, 1.2, -2);
+  }); if (quit) return;
+  bedroom(true); lalit.wear('home'); const m = mess(lalit.rig), c = convo(1.15, [['lalit', 'Muh dhona, baal set. Ab shirt!']]); lalit.face('shock');
+  await play(c.end + .35, '', (t, once) => {                                    // he slides in on the rug, looks left, looks right
+    c.tick(t, once); const k = 1 - (1 - part(t, 0, .95)) ** 3; r.position.set(mixN(3, 0, k), 0, mixN(5.4, 1.2, k)); r.rotation.set(0, t < .95 ? -2.5 : .25 + Math.sin((t - .95) * 5) * .7 * (1 - part(t, 1.8, 2.6)), t < .95 ? Math.sin(t * 15) * .16 : 0, 'YXZ'); once('in', .02, () => { lalit.play('scramble'); sfx('door'); }); once('slip', .5, () => { lalit.play('fall'); sfx('whoosh'); }); if (t < .9 && step(t, 12)) puff(r.position.x, .06, r.position.z, { n: 3, size: .08 });
+    once('stop', .95, () => { lalit.play('point'); lalit.face('shout'); shake(.12); buzz('pick'); }); const z = ease(part(t, .2, 1.4)); look(mixN(-1.5, .3, z), mixN(3, 1.9, z), mixN(7.4, 5, z) * w, 0, 1.05, 0);
+  }); m.remove();
+}
+// Dressed, ironed, smelling good. Out of the room, out of the hostel, down the street
+async function leaveHome() {
+  bedroom(true); const w = wide(), r = lalit.root, step = (t, n) => Math.floor(t * n) !== Math.floor((t - .017) * n); lalit.wear('date'); lalit.play('mirror'); lalit.face('happy');
+  const quit = await play(2.5, '', (t, once) => {                               // one last look, then he sees the time
+    r.position.set(mixN(-.4, 2.6, ease(part(t, 1.3, 2.5))), 0, mixN(.8, 6.6, ease(part(t, 1.3, 2.5)))); r.rotation.y = t < .8 ? -.35 + Math.sin(t * 5) * .15 : t < 1.3 ? .2 : .42; once('see', .8, () => { lalit.play('phone'); lalit.face('shock'); sfx('msg'); buzz('pick'); }); once('go', 1.3, () => { lalit.play('scramble'); lalit.face('shout'); sfx('whoosh'); });
+    if (t > 1.3 && step(t, 9)) { sfx('step'); puff(r.position.x, .07, r.position.z, { n: 3, size: .09 }); } const z = ease(part(t, 0, 1.2)); look(mixN(-1.6, -.9, z), 1.8, mixN(4.4, 3.6, z) * w + part(t, 1.3, 2.5) * 1.5, mixN(-.4, 1.2, ease(part(t, 1.4, 2.4))), 1.1, .8);
+  }); if (quit) return;
+  const door = hostel(); lalit.wear('date'); lalit.face('cross'); r.visible = false; const pup = dog(); pup.position.set(3.4, 0, -1.6);
+  await play(3.1, '', (t, once) => {
+    door.rotation.y = -1.75 * ease(part(t, .25, .42)) * (1 - ease(part(t, 1.35, 1.55))); once('open', .25, () => { sfx('door'); shake(.14); buzz('equip'); r.visible = true; lalit.play('scramble'); }); once('slam', 1.55, () => sfx('thud'));
+    const k = part(t, .3, 1), g = part(t, 1.15, 3.1); r.position.set(mixN(-1.98, -.9, k) + g * g * 11 + g * 2, Math.sin(part(t, .85, 1.25) * Math.PI) * .55, mixN(-4.3, -1.5, k) + part(t, 1, 1.5) * 1.1); r.rotation.y = mixN(.4, Math.PI / 2, ease(part(t, .9, 1.25))); once('hop', .85, () => { lalit.play('jump'); sfx('jump'); }); once('land', 1.25, () => { lalit.play('run', 1.3); puff(r.position.x, .1, r.position.z, { n: 8 }); buzz('step'); });
+    if (t > 1.3 && step(t, 8)) { sfx('step'); puff(r.position.x - .3, .07, r.position.z, { n: 2, size: .09 }); } pup.rotation.y = Math.atan2(-(r.position.z + 1.6), r.position.x - 3.4); pup.position.y = t > 1.7 ? Math.abs(Math.sin(t * 13)) * .1 : 0; const z = ease(part(t, 1.1, 3)); look(mixN(1.2, 2.4, z), mixN(1.7, 2.1, z), mixN(4, 6.4, z) * w, mixN(-1.3, 2.2, z), 1.1, -1.8);
   });
 }
 async function noWallet() {
@@ -71,14 +104,14 @@ async function atCafe(win) {
 // tools: playTask and card from main.js. from: 1 the whole evening, 2 getting ready, 3 flowers, 4 the run. show: 'win' or 'lose' plays only that ending.
 export async function dateNight({ playTask, card }, from = 1, show = '') {
   G.date = { clock: DATE.total, pts: {}, flower: '', missed: 0 }; Object.assign(G, { over: false, running: false, sus: 0, cut: 0, quiet: 9, nextQ: '' }); sky.evening = true; ambience(0); $('hud').hidden = $('pause').hidden = false; closePhone();
-  if (from > 1 || show) for (const k of Object.keys(DATE.parts).slice(0, { 2: 1, 3: 4, 4: 6 }[from] ?? 8)) G.date.pts[k] = Math.round(DATE.parts[k][1] * (show === 'lose' ? .3 : .7));       // a jump ahead for testing: the parts before it count as average
-  if (from > 1 || show) { G.date.flower = 'sunflower'; G.date.clock -= { 2: 25, 3: 80, 4: 105 }[from] ?? 170; }
+  if (from > 1 || show) for (const k of Object.keys(DATE.parts).slice(0, { 2: 1, 3: 6, 4: 8 }[from] ?? 10)) G.date.pts[k] = Math.round(DATE.parts[k][1] * (show === 'lose' ? .3 : .7));       // a jump ahead for testing: the parts before it count as average
+  if (from > 1 || show) { G.date.flower = 'sunflower'; G.date.clock -= { 2: 20, 3: 120, 4: 165 }[from] ?? 270; }
   const task = async id => { G.running = true; await playTask(DATE_TASKS[id], 0); G.running = false; }, less = (o, part) => award(part, Math.max(0, o.n - o.miss * 3));
   if (!show) {
     if (from <= 1) {
-      music('chai'); await chai(); chaiIdle(); less(await chatWith({ name: 'Ria', face: faces.riaCalm, call: true, ...RIA_CALL }), 'call'); rest(); music('home'); await cabHome(); await groom();
+      music('chai'); await chai(); chaiIdle(); less(await chatWith({ name: 'Ria', face: faces.riaCalm, call: true, ...RIA_CALL }), 'call'); rest(); music('home'); await cabHome(); await ride(); await rushIn();
     }
-    if (from <= 2) { music('home'); await task('ready'); }
+    if (from <= 2) { music('home'); await task('ready'); await leaveHome(); }
     if (from <= 3) { music('road'); await task('flowers'); if (!G.date.flower) G.date.flower = 'plastic'; await noWallet(); stallIdle(); less(await chatWith({ name: 'Sam', face: faces.happy, ...MONEY_CALL }), 'lie'); rest(); }
     music('run'); ambience(1); await task('dash'); ambience(0); await toCobbler(); await task('cobbler'); spend(Math.max(DATE.cobblerMin, Math.floor(G.date.clock / DATE.secPerMin) + 2) * RULES.secPerMin, 'at the cobbler');          // nails take time. A fast player waits longer: nobody is there before 7:31, because the story says he is late
   }

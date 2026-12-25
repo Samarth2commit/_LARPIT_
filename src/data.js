@@ -76,11 +76,11 @@ export const GREET = { master: 'Aa gaya! Respect.', honest: 'Late, but honest. B
 // ignore: points lost for each message from Ria without an answer. ask in a task: [seconds after the start, her message, his answer, her face]
 // 7:00 to 7:30, one game minute = secPerMin seconds. parts: [name, most points]. Below "need" points the date fails.
 export const DATE = {
-  total: 150, secPerMin: 5, need: 60, lateMax: 15, cobblerMin: 6, ignore: 3,
-  parts: { call: ['Ria\'s call', 10], outfit: ['Finding the shirt', 10], iron: ['Ironing', 15], perfume: ['Perfume', 10], flowers: ['Bouquet', 15], lie: ['Story for Sam', 10], dash: ['The run', 15], shoe: ['Fixing the shoe', 15] },
+  total: 240, secPerMin: 8, need: 60, lateMax: 15, cobblerMin: 6, ignore: 3,
+  parts: { call: ['Ria\'s call', 10], wash: ['Face wash', 5], hair: ['Hair', 5], outfit: ['Finding the shirt', 10], iron: ['Ironing', 10], perfume: ['Perfume', 10], flowers: ['Bouquet', 15], lie: ['Story for Sam', 10], dash: ['The market', 10], shoe: ['Fixing the shoe', 15] },
 };
 export const DATE_TASKS = {
-  ready: { id: 'ready', verb: 'GET READY', hint: 'Find the navy shirt: ← → choose a place · Space search', limit: 80, ask: [9, 'Shirt mil gayi? Navy wali!', 'Haan haan, pehen li!', 'ria'] },
+  ready: { id: 'ready', verb: 'GET READY', hint: 'Move: arrows or click · Space: use what is near', limit: 140, ask: [14, 'Shirt mil gayi? Navy wali!', 'Haan haan, pehen li!', 'ria'] },
   flowers: { id: 'flowers', verb: 'PICK A BOUQUET', hint: '← → to look · Space to choose', limit: 25 },
   dash: { id: 'dash', verb: 'RUN TO RIA!', hint: 'Hold → · Space jump · ↓ slide · C camera', limit: 55, ask: [8, 'Main nikal gayi. Tum kahan ho?', 'Raste mein hoon!', 'riaCalm'] },
   cobbler: { id: 'cobbler', verb: 'FIX THE SOLE', hint: 'Space when the needle is in the green', limit: 35, ask: [2.5, 'Main cafe mein hoon. Akeli.', 'Bas 5 minutes!', 'riaCross'] },
