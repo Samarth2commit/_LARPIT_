@@ -20,11 +20,11 @@ function club() {
 async function chai() {
   const sam = club(), w = wide(), c = convo(1.2, [['sam', 'Kya over tha bhai! Chai meri taraf se.', sam], ['lalit', 'Aaj ka din perfect hai. Kuch bhoola toh nahi?']]), ring = c.end + .3, c2 = convo(ring + 1.5, [['lalit', 'Ria?! Arre… aaj toh DATE thi!'], ['sam', 'Kaun hai?', sam], ['lalit', 'Koi nahi! Woh… hostel warden.']]);
   await play(c2.end + .4, 'That evening. Chai Club, again.', (t, once) => {
-    c.tick(t, once); c2.tick(t, once); once('r1', ring, () => { sfx('ring'); lalit.play('phone'); r(); }); once('r2', ring + .9, () => sfx('ring')); once('sus', c2.L[1].a, () => sam.face('cross')); once('lie', c2.L[2].a, () => lalit.face('happy'));
+    c.tick(t, once); c2.tick(t, once); once('r1', ring, () => { sfx('ring'); lalit.play('phonesit'); r(); }); once('r2', ring + .9, () => sfx('ring')); once('sus', c2.L[1].a, () => sam.face('cross')); once('lie', c2.L[2].a, () => lalit.face('happy'));
     const k = ease(part(t, ring, ring + .5)), z = ease(part(t, 0, 2.5)); look(mixN(mixN(-2.5, .2, z), .5, k), mixN(mixN(2.8, 1.8, z), 1.45, k), mixN(mixN(7, 4.3, z), 2.5, k) * w, mixN(0, -.7, k), mixN(1.15, 1, k), mixN(-.8, 0, k));
   }); function r() { caption(''); lalit.face('shock'); }
 }
-function chaiIdle() { const sam = club(); sam.play('chat'); lalit.play('phone'); lalit.face('shock'); idle(() => { const w = wide(); look(w < 1.2 ? .6 : -.6, 1.6, 3.4 * w, w < 1.2 ? .5 : -.7, 1, 0); }); }
+function chaiIdle() { const sam = club(); sam.play('chat'); lalit.play('phonesit'); lalit.face('shock'); idle(() => { const w = wide(); look(w < 1.2 ? .6 : -.6, 1.6, 3.4 * w, w < 1.2 ? .5 : -.7, 1, 0); }); }
 async function cabHome() {
   roadWorld(); const r = lalit.root, cab = vehicle('hatch', undefined, 0xf2c230), w = wide(), c = convo(.3, [['lalit', "Bhaiya, Boys' Hostel! Jaldi!"]]); lalit.play('wave'); lalit.face('shout'); r.position.set(1.1, .1, -5.4); const go = Math.max(2.1, c.end);
   await play(go + 2, '', (t, once) => {

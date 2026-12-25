@@ -101,6 +101,7 @@ const CLIPS = {
   bowl: t => ({ ll: [-1], kl: [.3], lr: [.6], kr: [.5], ar: [Math.min(1, t * 2.6) * 4.9, 0, -.1], er: [0], al: [-1.8 + Math.min(1, t * 3) * 2.2, 0, .3], chest: [Math.min(1, t * 2.6) * .55], head: [-.2] }),
   slide: () => ({ ll: [-1.45, 0, .1], lr: [-1.2], kl: [.15], kr: [.9], al: [.7, 0, .5], ar: [-.7, 0, -.4], el: [-.4], er: [-.4], chest: [-.55], head: [.45], lift: -.4 }),
   mirror: t => ({ al: [-.62, 0, .3], el: [-.5], ar: [0, 0, -.14], er: [-.25], chest: [.05], head: [S(t * 2) * .02, 0, S(t * 1.6) * .03] }),
+  phonesit: t => ({ ...CLIPS.phone(t), ll: [-1.5, 0, .12], lr: [-1.5, 0, -.12], kl: [1.45], kr: [1.45] }),
   phone: t => ({ ar: [-.9, 0, -.5], er: [-2.1], al: [0, 0, .5], el: [-1.6], head: [S(t * 5) * .05, S(t * 1.3) * .15, .1] }),
 };
 
@@ -119,6 +120,8 @@ export function updatePeople(dt) { lalit.update(dt); folk.forEach(p => p.update(
 
 // ---------- Lalit ----------
 const kit = person({ num: '5' }, null), night = person({ shirt: 0x9ed0c4, trim: 0xffffff, pants: 0x7fb3c9, shoe: 0xb97a50 }, null), smart = person({ shirt: 0x1b3358, trim: 0xe5d9c0, pants: 0x6b5a48, shoe: 0x5a3322, style: 'neat' }, null), rigs = { kit, pyjama: night, date: smart }, root = new THREE.Group(); root.add(kit.root, night.root, smart.root); scene.add(root); night.root.visible = smart.root.visible = false; let custom = false;
+// The phone in his hand: seen only while he is on it
+const mobiles = Object.values(rigs).map(q => { const g = live(group(q.J.er)); box(.085, .17, .022, 0x14181d, 0, 0, 0, g); box(.07, .145, .024, glow(0x8fe0ff), 0, 0, .002, g); g.position.set(.02, -.3, .07); g.rotation.x = .25; g.visible = false; return g; });
 export const lalit = {
   root, rig: kit, clip: 'idle', mixer: null, actions: {}, current: null,
   wear(name) { const m = this.rig.mood; this.rig = rigs[name] || kit; for (const q of Object.values(rigs)) q.root.visible = !custom && this.rig === q; this.rig.fresh = true; this.rig.clip = ''; this.rig.face(m); this.rig.play(this.clip); },
@@ -131,9 +134,10 @@ export const lalit = {
     next.setLoop(/jump|fall/.test(name) ? THREE.LoopOnce : THREE.LoopRepeat); next.clampWhenFinished = true;
     if (next !== this.current) { next.reset().fadeIn(.15).play(); this.current?.fadeOut(.15); this.current = next; } next.timeScale = speed;
   },
-  update(dt) { this.rig.update(dt); this.mixer?.update(dt); },
+  update(dt) { this.rig.update(dt); this.mixer?.update(dt); const on = /phone|callbed/.test(this.clip); for (const m of mobiles) m.visible = on; },
 };
-onNewWorld(() => { folk.length = 0; root.position.set(0, 0, 0); root.rotation.set(0, 0, 0, 'XYZ'); root.scale.set(1, 1, 1); root.visible = true; for (const r of [kit, night, smart]) { r.fresh = true; r.reach = null; r.talkFor = 0; } lalit.play('idle'); lalit.face('happy'); });
+onNewWorld(() => { folk.length = 0; root.position.set(0, 0, 0); root.rotation.set(0, 0, 0, 'XYZ'); root.scale.set(1, 1, 1); root.visible = true; for (const r of [kit, night, smart]) { r.fresh = true; r.reach = null; r.talkFor = 0; r.J.hl.clear(); r.J.hr.clear(); }      // empty hands: the bat from the ground must not come along to the next place
+  lalit.play('idle'); lalit.face('happy'); });
 
 // Optional: put your own character at public/models/lalit.glb and it replaces the built-in one.
 (async () => {
