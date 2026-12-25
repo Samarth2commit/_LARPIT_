@@ -51,6 +51,7 @@ export default function (ctx) {
   const stumble = (m, line) => { trip = .85; duck = 0; lalit.play('fall'); lalit.face('shock'); ctx.float(m, 'warn'); sfx('trip'); shake(.3); puff(x, .2, 0, { n: 12 }); if (line) { speak(line); lalit.talk(dur(line)); } };
   lalit.root.rotation.y = Math.PI / 2; speak('Side, side, side!');
   return {
+    slide: true,
     get peek() { const o = obs.find(o => !o.hit && o.x > x + .3); return { x, y, e, tired, next: o && o.x - x, high: o?.high, hits: obs.filter(o => o.hit).length }; },      // for the automatic test
     update(dt) {
       t += dt; {

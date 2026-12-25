@@ -64,6 +64,7 @@ export default function (ctx) {
   };
   const blocked = (x, z) => x < -5.6 || x > 5.7 || z < -4.2 || z > 4.2 || WALLS.some(w => x > w[0] - .24 && x < w[1] + .24 && z > w[2] - .24 && z < w[3] + .24);
   return {
+    get free() { return mode === 'room'; },
     update(dt) {
       t += dt; busy -= dt; if (isHeld('KeyQ')) view.yaw = Math.max(-.8, view.yaw - dt * 1.6); if (isHeld('KeyE')) view.yaw = Math.min(.8, view.yaw + dt * 1.6);
       if (showT > 0 && (showT -= dt) <= 0) { shown.removeFromParent(); shown = null; lalit.play('idle'); }

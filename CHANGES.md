@@ -14,4 +14,13 @@ Record each completed change here with its phase, files and actual checks. The c
 - Checked: `npm run build`, `node --check src/tasks/room.js`, and `git diff --check` passed.
 - Not checked: interactive jersey-first and other pickup orders. Browser control host and Windows native pipe were unavailable. This still needs an in-game check.
 
-Phases 2–4 have not started. Wait for the user to say **next** before each one.
+## 25 December 2026 — Development Phase 2: controller support
+
+- Added `src/gamepad.js`: polls standard/XInput pads each frame and sends the same key events as the keyboard. `src/main.js` calls it; `src/input.js` lets the stick feed `axis()`.
+- Left stick (0.15 deadzone for walking, aiming and the pointer; 0.5 for single steps such as lane changes, so the stick springing back is not a step) and D-pad move. A = Space or choose, B = pause, back or skip film (slide in the run), X = answer Sam, Y = run camera, LB/RB = turn room camera, Start = pause.
+- Menus, cards, booking and Sam's replies: D-pad or stick moves the highlight, A chooses. Typed lies still need a keyboard. The shoes task gets a pointer moved by the stick. Unplugging the controller in use pauses the game.
+- Small flags in `room.js`, `photo.js`, `run.js`, `shoes.js`; help text in `controls.js` and `lang.js`; focus outline and pointer in `style.css`.
+- Checked: `npm run build`; simulated controller in headless Chrome finished all six tasks; keyboard and mouse still work. This also covered the missing Phase 1 play check: the room was finished with jersey first and jersey last, moving on once.
+- Not checked: a physical controller, LB/RB, sound when the first press is on the controller, Firefox and Safari.
+
+Phases 3–4 have not started. Wait for the user to say **next** before each one.

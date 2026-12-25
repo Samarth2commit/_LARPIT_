@@ -3,7 +3,7 @@
 Update this file after every prompt. Newest entry first.
 
 ## Now
-- Current development sequence: Phase 1 jersey fix is implemented; interactive play check is pending. Phases 2–4 are listed in `PHASES.md` and wait for the user's **next**. Completed work is recorded in `CHANGES.md`.
+- Current development sequence: Phases 1 (jersey) and 2 (controller) are done and play-checked with a simulated controller. Phases 3–4 are listed in `PHASES.md` and wait for the user's **next**. Completed work is recorded in `CHANGES.md`.
 - Playable from start to end on localhost, fully in 3D. Open /progress.html for pictures and shortcuts.
 - Next step: a person plays it once, then the AI key, then go live (Prompt 1).
 - Waiting for the team: which GitHub repo to use, a Vercel account, the AI key, nothing for sound.
@@ -17,6 +17,7 @@ Update this file after every prompt. Newest entry first.
 - New Brush, Room with wardrobe, longer Road and Run. Coloured timer. Camera can be turned by dragging (Room, Road, Run, Photo).
 
 ## Not tested
+- A real controller in the hand (only a simulated standard one in Chrome), LB/RB camera turning, and whether sound starts when the very first press is on the controller.
 - Real AI replies: the five test lies in Prompt 2, and speed under 3 seconds.
 - Nobody has listened to the voices, music or volume yet. Files were only checked for length, loudness and errors.
 - A real phone, Firefox and Safari. Only a 390x780 window in Chrome was checked.
@@ -28,6 +29,7 @@ Update this file after every prompt. Newest entry first.
 ## Log
 | Time | Who | What changed | Tested |
 |---|---|---|---|
+| 25 Dec | Claude | Phase 2: controller support (src/gamepad.js), with menus, phone and a pointer for the shoes | Simulated controller in headless Chrome: all six tasks finished, booking and films, pause, unplug. Room finished with jersey first and jersey last. Keyboard and mouse checked with and without a controller. No page errors |
 | 25 Dec | Codex | Documented the current four-phase development sequence in PHASES.md and created CHANGES.md | `npm run build` and `git diff --check` passed; no gameplay code changed or replayed |
 | 25 Dec | Codex | Room pickups tracked by Set; jersey returns to room movement; one-shot completion | `npm run build` passed. Browser play check unavailable: browser control host and Windows native pipe did not connect |
 | 22 Dec, 5:02 PM | Claude | English mode: two chat messages that were still in Hinglish, and one voice clip. 80 second demo video in demo/ (not in Git) | Checked all English text for Hinglish words. Video: length, loudness, pictures, speech recognition. Nobody has listened to it |

@@ -28,7 +28,7 @@ export default function (ctx) {
   let next = 0, down = false, last = null, spot = 0; const clean = () => mud.every(m => m.hp <= 0), left = () => mud.filter(m => m.hp > 0).length;
   const lace = () => { laces.forEach(l => l.removeFromParent()); laces.length = 0; for (let i = 1; i < next; i++) { const a = holes[i - 1], b = holes[i], m = a.clone().add(b).multiplyScalar(.5); m.y += .16; const c = new THREE.QuadraticBezierCurve3(a, m, b), t = new THREE.Mesh(new THREE.TubeGeometry(c, 10, .042, 8), glow(0xd8402f)); shoe.parent.add(t); laces.push(t); } };
   const onDown = e => {
-    if (ctx.blocked) return; down = true; last = pointer(e); L.setPointerCapture?.(e.pointerId); if (!clean()) return;
+    if (ctx.blocked) return; down = true; last = pointer(e); if (e.isTrusted) L.setPointerCapture?.(e.pointerId); if (!clean()) return;
     let best = -1, d = 40; holes.forEach((h, i) => { const s = toScreen(h), q = Math.hypot(s[0] - last[0], s[1] - last[1]); if (q < d) { d = q; best = i; } }); if (best < 0) return;
     if (best === next) { next++; sfx('pick'); lace(); if (next === 6) ctx.done(); } else if (best > next) { next = Math.max(0, next - 1); lace(); sfx('trip'); ctx.float('Wrong hole! One came undone', 'warn'); }
   };
@@ -39,6 +39,7 @@ export default function (ctx) {
   const onUp = () => (down = false);
   L.addEventListener('pointerdown', onDown); L.addEventListener('pointermove', onMove); L.addEventListener('pointerup', onUp); L.addEventListener('pointercancel', onUp);
   return {
+    cursor: true,
     update() { const ok = clean(); text.textContent = ok ? tr('Now lace it: 1 to 6') : `${tr('Rub the mud off')}: ${left()} ${tr('left')}`; dots.forEach((b, i) => { const s = toScreen(holes[i]); b.style.left = s[0] + 'px'; b.style.top = s[1] + 'px'; b.className = 'hole' + (!ok ? ' wait' : i < next ? ' done' : i === next ? ' next' : ''); }); },
     destroy() { L.removeEventListener('pointerdown', onDown); L.removeEventListener('pointermove', onMove); L.removeEventListener('pointerup', onUp); L.removeEventListener('pointercancel', onUp); },
   };

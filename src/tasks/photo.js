@@ -57,6 +57,7 @@ export default function (ctx) {
   L.onpointermove = e => { if (drag === null || ctx.blocked || sent) return; turn((drag - e.clientX) * .16 * Math.max(1, 700 / W)); drag = e.clientX; };
   L.onpointerup = L.onpointercancel = () => (drag = null); showPad([]);
   return {
+    free: true,
     update(dt) {
       t += dt; sway = Math.sin(t * 1.7) * 1.7; if (!ctx.blocked && !sent) { const [ax] = axis(); if (ax || edge) turn((ax || edge) * 62 * dt); }
       bus += dt * 30; if (bus > 180) bus -= 360; shuttle.rotation.y = -rad(bus); b.roll(dt * 5); ride.rotation.y = rad(t * 38 + 60); a.roll(dt * 5);

@@ -18,8 +18,9 @@ const drop = () => held.clear(); addEventListener('blur', drop); document.addEve
 document.addEventListener('click', e => { if (e.detail && e.target.closest?.('#stage button')) document.activeElement?.blur(); });
 export const onPress = f => { subs.add(f); return () => subs.delete(f); };
 export const isHeld = (...c) => c.some(k => held.has(k));
-// -1 to 1 on both axes, from arrows, WASD or the on-screen buttons
-export const axis = () => [(isHeld('ArrowRight', 'KeyD') ? 1 : 0) - (isHeld('ArrowLeft', 'KeyA') ? 1 : 0), (isHeld('ArrowUp', 'KeyW') ? 1 : 0) - (isHeld('ArrowDown', 'KeyS') ? 1 : 0)];
+// -1 to 1 on both axes, from arrows, WASD, the on-screen buttons or a controller's stick (only in tasks that are free, see gamepad.js)
+export const stick = [0, 0];
+export const axis = () => stick[0] || stick[1] ? [...stick] : [(isHeld('ArrowRight', 'KeyD') ? 1 : 0) - (isHeld('ArrowLeft', 'KeyA') ? 1 : 0), (isHeld('ArrowUp', 'KeyW') ? 1 : 0) - (isHeld('ArrowDown', 'KeyS') ? 1 : 0)];
 
 const pad = document.getElementById('pad');
 export function showPad(buttons) {
