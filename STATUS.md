@@ -3,6 +3,7 @@
 Update this file after every prompt. Newest entry first.
 
 ## Now
+- Current development sequence: Phase 1 jersey fix is implemented; interactive play check is pending. Phases 2–4 are listed in `PHASES.md` and wait for the user's **next**. Completed work is recorded in `CHANGES.md`.
 - Playable from start to end on localhost, fully in 3D. Open /progress.html for pictures and shortcuts.
 - Next step: a person plays it once, then the AI key, then go live (Prompt 1).
 - Waiting for the team: which GitHub repo to use, a Vercel account, the AI key, nothing for sound.
@@ -27,6 +28,8 @@ Update this file after every prompt. Newest entry first.
 ## Log
 | Time | Who | What changed | Tested |
 |---|---|---|---|
+| 25 Dec | Codex | Documented the current four-phase development sequence in PHASES.md and created CHANGES.md | `npm run build` and `git diff --check` passed; no gameplay code changed or replayed |
+| 25 Dec | Codex | Room pickups tracked by Set; jersey returns to room movement; one-shot completion | `npm run build` passed. Browser play check unavailable: browser control host and Windows native pipe did not connect |
 | 22 Dec, 5:02 PM | Claude | English mode: two chat messages that were still in Hinglish, and one voice clip. 80 second demo video in demo/ (not in Git) | Checked all English text for Hinglish words. Video: length, loudness, pictures, speech recognition. Nobody has listened to it |
 | 22 Dec, 4:30 PM | Claude | Hinglish or English (text and voices), pause, mission restart, key guide for new players, new bathroom with a real door, cricket film | Real mouse and keys in three overlapping parts (opening, brush, phone reply and Room start in English; Room to booking in Hinglish; bus to the Master ending in English), pause in a task, film, phone and pop-up, restart, Late ending restart. Phone layout only looked at. English voices not listened to |
 | 22 Dec, afternoon | Claude | Full 3D rebuild, AI Sam, scenes, sound, docs | Automated: each task won with keyboard or mouse, all four endings, 1280x720 and 390x780 |

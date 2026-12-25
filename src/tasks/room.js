@@ -26,14 +26,15 @@ const ITEMS = [
 ];
 const mix = a => a.map(v => [Math.random(), v]).sort((p, q) => p[0] - q[0]).map(v => v[1]), RIGHT = 4;
 export default function (ctx) {
-  const P = bedroom(), r = lalit.root, tall = camera.aspect < 1; lalit.wear('pyjama'); r.position.set(-4.9, 0, 1.1); let face = Math.PI / 2, step = 0, t = 0, busy = 0, goal = null, cam = [-2, 1], n = 0, stuck = 0, mode = 'room', open = 0, pick = 0, showT = 0, shown = null, wardrobeDone = false;
+  const P = bedroom(), r = lalit.root, tall = camera.aspect < 1; lalit.wear('pyjama'); r.position.set(-4.9, 0, 1.1); let face = Math.PI / 2, step = 0, t = 0, busy = 0, goal = null, cam = [-2, 1], stuck = 0, mode = 'room', open = 0, pick = 0, showT = 0, shown = null, wardrobeDone = false, transitioning = false;
+  const collected = new Set();
   shiftable(true, false, .8); speak('Bat kahan hai? Shoes? Keys?!'); lalit.talk(1.6);
   const spots = SPOTS.map(s => ({ ...s, k: 0, item: -1, seen: false })); mix(spots.filter(s => s.n !== 'Pizza box')).slice(0, 3).forEach((s, i) => (s.item = i));
   const closet = { n: 'Wardrobe', x: 3.6, z: -2.95, fx: 3.6, fz: -4, y: 1.7, closet: true };
   const L = ctx.layer; L.innerHTML = `<div class="found">${ITEMS.map(i => `<span>${i[0]}</span>`).join('')}<span>👕</span></div><div class="tag" hidden></div>`; const found = L.firstChild, tag = L.lastChild, v = new THREE.Vector3();
   const mark = live(group()); ring(.34, .035, glow(0xffd257), 0, .05, 0, mark).rotation.x = Math.PI / 2; const pads = () => showPad(mode === 'room' ? [['←', 'ArrowLeft'], ['↑', 'ArrowUp'], ['↓', 'ArrowDown'], ['→', 'ArrowRight'], ['Search', 'Space']] : [['←', 'ArrowLeft'], ['Take it', 'Space'], ['→', 'ArrowRight']]); pads();
   const near = () => { let b = null, d = 1.05; for (const s of [...spots, closet]) { if (s.seen || (s.closet && wardrobeDone)) continue; const q = Math.hypot(s.x - r.position.x, s.z - r.position.z); if (q < d) { d = q; b = s; } } return b; };
-  const got = i => { found.children[i].className = 'on'; n++; if (n === 4) { lalit.play('cheer'); later(900, ctx.done); busy = 9; } };
+  const got = i => { if (collected.has(i)) return; collected.add(i); found.children[i].className = 'on'; if (collected.size === 4 && !transitioning) { transitioning = true; lalit.play('cheer'); later(900, ctx.done); busy = 9; } };
   const search = s => {
     goal = null; if (s.closet) { mode = 'closet'; pads(); r.visible = false; sfx('door'); setText(document.getElementById('hint'), '← → to look through · Space to take'); later(250, () => speak('Blue jersey. Number 5. Kahan hai?')); return; }
     busy = 1; s.on = true; face = Math.atan2(s.fx - s.x, s.fz - s.z); r.position.set(s.x, 0, s.z); lalit.play('search'); sfx('drag'); s.did = false;
@@ -45,7 +46,7 @@ export default function (ctx) {
   };
   const take = () => {
     if (open < 1 || busy > 0) return; const s = P.shirts[pick];
-    if (pick === RIGHT) { wardrobeDone = true; busy = 1.3; sfx('pick'); speak('Number 5! Mil gayi!'); s.visible = false; mode = 'back'; r.visible = true; r.position.set(3.6, 0, -2.6); face = 0; lalit.wear('kit'); lalit.play('cheer'); lalit.face('happy'); lalit.talk(1.2); puff(3.6, 1.2, -2.6, { c: 0x5b9bea, n: 20, size: .15, speed: 2.4 }); setText(document.getElementById('hint'), 'Move: arrows or click · Search: Space'); pads(); got(3); }
+    if (pick === RIGHT) { wardrobeDone = true; busy = 1.3; sfx('pick'); speak('Number 5! Mil gayi!'); s.visible = false; mode = 'room'; r.visible = true; r.position.set(3.6, 0, -2.6); face = 0; lalit.wear('kit'); lalit.play('cheer'); lalit.face('happy'); lalit.talk(1.2); puff(3.6, 1.2, -2.6, { c: 0x5b9bea, n: 20, size: .15, speed: 2.4 }); setText(document.getElementById('hint'), 'Move: arrows or click · Search: Space'); pads(); got(3); }
     else { s.thrown = .01; busy = .5; sfx('whoosh'); speak('Yeh nahi.'); }
   };
   const flip = d => { let p = pick; do { p += d; } while (P.shirts[p] && P.shirts[p].thrown); if (P.shirts[p]) { pick = p; sfx('hanger'); } };

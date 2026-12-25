@@ -1,5 +1,43 @@
 # Larpit: phase checklists
 
+## Current development sequence (agreed 25 December 2026)
+
+These four phases are the current work plan. The historical hackathon checklist below remains for project background. Work on one phase at a time, keep diffs minimal, run `npm run build` and check the changed gameplay, record results in `CHANGES.md` and `STATUS.md`, then wait for the user to say **next** before starting the following phase. Do not push, deploy or publish without a request.
+
+### Phase 1: Fix jersey / clothing order bug — implemented, play check pending
+
+- In `src/tasks/room.js`, track bat, shoes, keys and jersey with a Set so collection is independent of order and duplicate grabs do not increase progress.
+- After the jersey is taken, restore room movement. Advance only when all four distinct items are collected, with a one-shot transition guard.
+- Check jersey first, duplicate grabs and other pickup orders; confirm the next scene starts once. `npm run build` passed. Interactive play check could not run because browser control was unavailable.
+
+**Move on when:** The four-item scene can be completed with jersey first and in other orders without freezing. The user must say **next** before Phase 2 work starts.
+
+### Phase 2: Add gamepad / controller support — pending
+
+- Add lightweight Gamepad API polling through the existing input handlers. Keep keyboard and mouse behavior.
+- Map left stick with about 0.15 deadzone and D-pad to movement, lane changes and navigation. Map A/Cross to the scene's primary action and B/Circle to back, pause or crouch as appropriate.
+- Handle connection and disconnection, and keep runner controls intact. Check a standard/XInput pad in room and runner scenes, plus keyboard and mouse regression.
+
+**Move on when:** Controller movement and actions work in the relevant scenes without changing keyboard and mouse controls, the build passes, and the user says **next**.
+
+### Phase 3: Add haptics / vibration — pending
+
+- Add a small helper for guarded `navigator.vibrate(...)` and `gamepad.vibrationActuator.playEffect('dual-rumble', ...)` calls.
+- Use light pulses for pickup, jersey equip, lane switch and jump; stronger pulses for hits; a short pulse for scene transitions.
+- Check supported devices and unsupported browsers. Unsupported APIs must fail silently without console errors.
+
+**Move on when:** The triggers work where supported, unsupported devices stay error-free, the build passes, and the user says **next**.
+
+### Phase 4: Add mobile virtual joystick — pending
+
+- Show a bottom-left Pointer Events joystick only for touch/mobile navigation scenes; use `touch-action: none`. Replace the mobile arrow buttons there, while keeping desktop controls.
+- Add a bottom-right grab/action button where needed. Keep the runner's existing swipe controls where they fit better.
+- Check navigation and action on a touch phone, runner swipes, and desktop keyboard/mouse. Confirm the joystick does not appear on desktop or laptops.
+
+**Done when:** Mobile navigation works without page scrolling or desktop control changes, and the build passes.
+
+## Historical hackathon phases
+
 Deadline: 6:00 PM IST, 22 December 2026. Submit at 5:30 PM. Do not start a phase until the one before it is clear, except Phase 5, which runs beside Phase 4 once Prompt 5 is done.
 
 Current state of each phase: STATUS.md. The look is fully 3D, made in code, so Phase 4 no longer needs model files.
