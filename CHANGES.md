@@ -1,6 +1,35 @@
 # Changes
 
+## Ria's date outfit and Isha's voice
+
+Ria wears an indigo flared kurta, churidar trousers and a teal dupatta. The hem follows her seated pose. Her 34 clips now use Isha's Suhani voice at pace 1.08 in both languages. The build and voice checks passed. Chrome reached the cafe ending and both poses were rendered.
+
+
+## Ria's full-body model and voice
+
+Refined the layered hair, head proportions, collar, tie, pleated skirt and leg geometry. The skirt now follows her seated pose in the café. Retuned the pitch, pacing and sibilance of her 34 spoken clips. Checked the build, bilingual manifests, café ending and standing and seated renders.
+
+## Ria reference update
+
+- Rebuilt Ria's outfit and hair in 3D using the team's latest image. Removed the mole, bindi and freckles. Recorded her 17 lines per language with Sarvam Pooja and adjusted their pitch and pace. The cafe guests keep their existing recordings.
+- Checked the production build, cafe ending in Chrome, rendered portrait and bilingual voice manifests. Listening comparison pending.
+
+## Ria's blue Indian party outfit
+
+Ria wears a royal-blue anarkali with a gold hem, teal dupatta, churidar trousers and a bindi. Dark side-swept waves frame her face. Her phone portraits and café model share this look. The build passed and headless Chrome reached the café win scene.
+
 Record each completed change here with its phase, files and actual checks. The current sequence and acceptance criteria are in `PHASES.md`.
+
+## 26 December 2026 - Cafe dialogue and Ria
+
+- All twelve guests have individual Sarvam voices. The cafe preloads their responses, the barista clues and Lalit's lines in the selected language. Ria's recordings use gentler pacing and softer consonants, guided by the supplied reference.
+- Build passed. All 182 lines have clips in each language. All 24 guest responses decoded with audible signal levels and matching durations. In-game listening is pending.
+
+## 26 December 2026 — Ria voice adjustment
+
+- Removed Ria's pitch lowering, bass boost and heavy whisper effect. Her existing Priya recordings now have a slightly brighter, softer treatment in both languages; no other speaker mappings changed.
+- Added `--only=ria` to `scripts/voices.mjs` so voice adjustments can regenerate her clips without touching other lines. Regenerated 34 Ria MP3 files and updated both voice manifests.
+- Checked: `npm run build`; 17 changed Ria mappings in each language and none for other characters; all 34 clips decode as mono 24 kHz MP3 with matching durations; one clip served by the local game at HTTP 200. Browser playback and the YouTube reference could not be inspected, so the voice still needs a human listening check.
 
 ## 26 December 2026 — GF module Phases 7 to 12
 

@@ -3,8 +3,10 @@
 Update this file after every prompt. Newest entry first.
 
 ## Now
+- Ria now wears an indigo kurta with a teal dupatta and uses Isha's Suhani voice for all 17 lines per language. Build and manifest checks passed. Checked the cafe ending and inspected standing and seated renders. In-game listening is pending.
+- Ria's 34 clips have been retuned using Babe.mp3 as a reference. All 20 cafe lines now have recordings in both languages, with a separate voice for each guest. Build and guest audio checks passed. In-game listening is pending.
 - The team's list of 26 December is done (Phases 7 to 12 in `GF module 2.md`): use objects from every side, stronger vibration, new Ria, falling flowers and a slap, The Late Latte, Find Ria.
-- Waiting for the team: `SARVAM_API_KEY` in `.env` to record 20 new cafe lines (captions only until then), someone to listen to Ria, a real PlayStation controller and an Android phone.
+- Waiting for a real PlayStation controller and Android phone check.
 - The team's update list of 25 December is done (Phase 6 in `GF module 2.md`). Next: a person listens to Ria and tries a real Android phone and controller.
 - GF module Phase 5 is on hold: the team said not to deploy to heuris.live now. `README.md` covers the evening and `CREDITS.md` is current. The live site still serves an older build, so live laptop/phone play checks remain open.
 - The team reports GF module Phase 4 done; the two player results have not yet been supplied for the playtest table.
@@ -39,6 +41,7 @@ Update this file after every prompt. Newest entry first.
 ## Log
 | Time | Who | What changed | Tested |
 |---|---|---|---|
+| 26 Dec | Codex | Removed Ria's low pitch and bass effect, regenerated her 34 clips, added speaker-only generation | Build; 17 Ria mappings changed per language, other mappings unchanged; FFprobe checked all 34 clips; one clip served at HTTP 200. Browser playback and the supplied video could not be inspected |
 | 26 Dec | Claude | Phases 7 to 12 of the Girlfriend module: see the top entry in `CHANGES.md` | Automated Chrome. Find Ria with keyboard, simulated PlayStation controller, mouse and touch; three endings at 1280x720 and 390x780; empty bouquet to slap; retry, pause, skip; start of all six Module 1 missions; `npm run build` |
 | 25 Dec | Claude | The team's update list for the evening: see the top entry in `CHANGES.md` | Automated Chrome with real key, mouse and touch events. Getting ready, bouquet and market at 1280x720 and 390x780; flowers to the ending on a simulated controller; both endings; restart, time-out and skip; touch joystick; Module 1 Room start and Run. No page errors except the AI roast, which needs its key. Not tested: real phone, real controller, how the vibration feels, how Ria's voice sounds |
 | 25 Dec | Codex | Recorded the team's request to hold deployment to heuris.live | No deployment or push performed |

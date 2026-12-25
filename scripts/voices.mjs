@@ -3,9 +3,12 @@
 import { SarvamAIClient } from 'sarvamai';
 import fs from 'node:fs'; import { createHash } from 'node:crypto'; import { execFileSync } from 'node:child_process';
 import { LINES } from '../src/lines.js'; import { EN } from '../src/lang.js';
-// Ria: low, slow and close to the microphone, with breath in it. The breath is her own voice turned into a whisper and laid under it. Made from the plain recording, so changing it needs no key.
-const WARM = 'asetrate=24000*0.925,aresample=24000,atempo=0.985,asplit[v][b];[b]highpass=f=1100,afftfilt=real=\'hypot(re,im)*cos((random(0)*2-1)*2*3.14)\':imag=\'hypot(re,im)*sin((random(1)*2-1)*2*3.14)\':win_size=512:overlap=0.75,lowpass=f=7500,volume=0.55[air];[v]highpass=f=65,bass=g=5:f=170:w=0.9,equalizer=f=2900:t=q:w=1.1:g=-2.5,treble=g=-2:f=6000,acompressor=threshold=-24dB:ratio=3.5:attack=6:release=180:makeup=2[body];[body][air]amix=inputs=2:normalize=0,aecho=0.9:0.5:22|37:0.09|0.05,loudnorm=I=-16:TP=-1.5';
-const WHO = { lalit: ['rahul', 1.12], sam: ['shubh', 1.12], driver: ['kabir', 1.08], mate: ['sumit', .95], ria: ['priya', 1.08, WARM], kabir: ['aditya', 1], mochi: ['anand', 1], barista: ['varun', 1.05], guest1: ['ishita', 1.05], guest2: ['simran', 1.08], guest3: ['kavya', 1.05], guest4: ['shreya', 1] };
+const ISHA = ['suhani', 1.08];
+const WHO = { lalit: ['rahul', 1.12], sam: ['shubh', 1.12], driver: ['kabir', 1.08], mate: ['sumit', .95], ria: ISHA, kabir: ['aditya', 1], mochi: ['anand', 1], barista: ['varun', 1.05], guest1: ['ishita', 1.05], guest2: ['simran', 1.08], guest3: ['kavya', 1.05], guest4: ['shreya', 1],
+  guest5: ['ritu', 1.05], guest6: ['pooja', 1], guest7: ['neha', .96], guest8: ['roopa', .98],
+  guest9: ['tanya', 1.08], guest10: ['shruti', .96], guest11: ISHA, guest12: ['rupali', 1] };
+const only = process.argv.find(a => a.startsWith('--only='))?.slice(7);
+if (only && !WHO[only]) { console.error(`Unknown speaker: ${only}`); process.exit(1); }
 if (process.argv.includes('--check')) {
   for (const lang of ['voices', 'voices-en']) { const have = JSON.parse(fs.readFileSync(`src/${lang}.json`)), no = Object.keys(LINES).filter(t => !have[t] || !fs.existsSync(`public/audio/v/${have[t][0]}.mp3`)); console.log(`${lang}: ${Object.keys(LINES).length - no.length} of ${Object.keys(LINES).length} lines have a voice`); no.forEach(t => console.log(`  silent  ${LINES[t][0]}: ${t}`)); }
   const lost = Object.values(LINES).filter(([who]) => !WHO[who]); if (lost.length) console.log('No speaker for', lost); process.exit(0);
@@ -14,10 +17,10 @@ for (const command of ['ffmpeg', 'ffprobe']) {
   try { execFileSync(command, ['-version'], { stdio: 'ignore' }); }
   catch { console.error(`${command} is required before generating voices.`); process.exit(1); }
 }
-const key = process.env.SARVAM_API_KEY, client = key && new SarvamAIClient({ apiSubscriptionKey: key, maxRetries: 4 }), dir = 'public/audio/v/', out = { hi: {}, en: {} }; let made = 0, bad = 0, silent = 0;
+const key = process.env.SARVAM_API_KEY, client = key && new SarvamAIClient({ apiSubscriptionKey: key, maxRetries: 4 }), dir = 'public/audio/v/', out = only ? { hi: JSON.parse(fs.readFileSync('src/voices.json')), en: JSON.parse(fs.readFileSync('src/voices-en.json')) } : { hi: {}, en: {} }; let made = 0, bad = 0, silent = 0;
 // English voices read the English text. Words in capitals are for the eye only, so they are not spelled out.
 const english = t => (EN[t] ?? t).replace(/\b[A-Z]{3,}\b/g, w => (w === 'GPS' ? w : w.toLowerCase())).replace(/["…]/g, m => (m === '…' ? '... ' : ''));
-const todo = Object.entries(LINES).flatMap(([t, [who, spoken]]) => [['hi', t, who, spoken], ['en', t, who, english(t)]]);
+const todo = Object.entries(LINES).filter(([, [who]]) => !only || who === only).flatMap(([t, [who, spoken]]) => [['hi', t, who, spoken], ['en', t, who, english(t)]]);
 fs.mkdirSync(dir, { recursive: true });
 await Promise.all([1, 2, 3, 4, 5].map(async () => { for (let l; (l = todo.shift());) {
   const [lang, text, who, spoken] = l, [speaker, pace, effect] = WHO[who], plain = createHash('md5').update((lang === 'en' ? 'en' : '') + speaker + pace + spoken).digest('hex').slice(0, 8), f = `${dir}${plain}.mp3`, id = effect ? createHash('md5').update(plain + effect).digest('hex').slice(0, 8) : plain, g = `${dir}${id}.mp3`;

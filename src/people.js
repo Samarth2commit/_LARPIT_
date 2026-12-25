@@ -13,7 +13,8 @@ export function person({ skin = 0xb97a50, shirt = 0x2463b0, trim = 0xffd257, pan
   const root = group(parent), J = {};
   const j = (name, p, x, y, z = 0) => { const g = live(group(p)); g.position.set(x, y, z); return (J[name] = g); };
   const hips = j('hips', root, 0, .64), chest = j('chest', hips, 0, .04), head = j('head', chest, 0, glam ? .535 : .5);
-  const look = { skin, shirt, trim, pants, hair, shoe, shine }, skirt = glam ? glamBody(hips, chest, look) : null;
+  const look = { skin, shirt, trim, pants, hair, shoe, shine, isRia: style === 'ria' }, skirt = glam ? glamBody(hips, chest, look) : null;
+  if (look.isRia) head.scale.set(.88, .92, .90);
   if (!glam) { box(.42, .2, .29, pants, 0, .01, 0, hips); box(.47, .5, .32, shirt, 0, .24, 0, chest); box(.475, .05, .325, trim, 0, .06, 0, chest); cyl(.1, .12, .1, skin, 0, .5, 0, chest); }
   if (num) { sign(num, .2, .24, css(shirt), 0, .27, .163, chest); sign(num, .28, .32, css(shirt), 0, .27, -.163, chest).rotation.y = Math.PI; }
   // head
@@ -35,7 +36,7 @@ export function person({ skin = 0xb97a50, shirt = 0x2463b0, trim = 0xffd257, pan
   const mouth = {}, lip = 0x5d1f1a, m = (n, f) => { const g = live(group(head)); g.position.set(0, .125, .222); f(g); g.visible = false; mouth[n] = g; };
   m('smile', g => (ring(.055, .011, lip, 0, .03, 0, g, Math.PI).rotation.z = Math.PI)); m('flat', g => box(.09, .02, .02, lip, 0, 0, 0, g));
   m('frown', g => ring(.05, .011, lip, 0, -.02, 0, g, Math.PI)); m('open', g => { ball(.05, lip, 0, 0, 0, g, 1.1, 1, .4); ball(.03, 0xd8606a, 0, -.02, .008, g, 1.1, .6, .5); });
-  if (glam) glamLips(mouth, m);
+  if (glam) glamLips(mouth, m, look.isRia);
   m('foam', g => [[0, 0, .05], [-.05, .01, .035], [.05, .012, .035], [.02, -.045, .032], [-.03, -.04, .028]].forEach(([x, y, r]) => ball(r, 0xffffff, x, y, .01, g)));
   // limbs
   for (const [k, s] of [['l', 1], ['r', -1]]) {
@@ -63,7 +64,12 @@ export function person({ skin = 0xb97a50, shirt = 0x2463b0, trim = 0xffd257, pan
       this.blink -= dt; if (this.blink < -.12) this.blink = 1.5 + Math.random() * 3;
       if (this.talkFor > 0) { this.talkFor -= dt; const o = this.talkFor > 0 && S(this.t * 23) + S(this.t * 13) > -.3; for (const n in mouth) mouth[n].visible = n === (o ? 'open' : this.mouth === 'open' ? 'flat' : this.mouth); if (this.talkFor <= 0) for (const n in mouth) mouth[n].visible = n === this.mouth; }
       if (this.reach) solveArm(J, this.reach); if (this.reachL) solveArm(J, this.reachL, 'l');
-      this.winking -= dt; if (glam) { eyes.forEach((e, i) => { const open = (i && this.winking > 0) || this.blink < 0 ? SHUT : LID[this.mood] ?? .4; e.lid.rotation.x += (-open - e.lid.rotation.x) * Math.min(1, dt * 26 + (dt ? 0 : 1)); }); skirt.visible = J.ll.rotation.x > -.8; }
+      this.winking -= dt; if (glam) { eyes.forEach((e, i) => { const open = (i && this.winking > 0) || this.blink < 0 ? SHUT : LID[this.mood] ?? .4; e.lid.rotation.x += (-open - e.lid.rotation.x) * Math.min(1, dt * 26 + (dt ? 0 : 1)); }); if (look.isRia) {
+        // Carry the cloth over both thighs as she takes her seat.
+        const bend = THREE.MathUtils.clamp(-(J.ll.rotation.x + J.lr.rotation.x) / 2, 0, 1.5);
+        skirt.rotation.x = -bend * .82;
+        skirt.scale.z = 1 - .32 * bend;
+      } else skirt.visible = J.ll.rotation.x > -.8; }
       else eyes.forEach((e, i) => (e.scale.y = this.mood === 'sleep' || (i && this.winking > 0) ? .12 : this.mood === 'shock' ? 1.3 : this.blink < 0 ? .12 : this.mood === 'flirt' ? .74 : 1));
     },
   };
@@ -136,7 +142,7 @@ export const LOOKS = {
   mate: { shirt: 0x8b4fa8, skin: 0xc68a5e, pants: 0xb9ad98, style: 'neat', trim: 0xffffff },
   a: { shirt: 0xe5a52a, skin: 0x8a5637, style: 'neat', trim: 0xffffff }, b: { shirt: 0x2c8a55, skin: 0xc68a5e, trim: 0xffffff },
   c: { shirt: 0xe26d8f, skin: 0xb0754c, style: 'bun', trim: 0xffffff }, d: { shirt: 0x3fa7b5, skin: 0xa56a44, cap: 0x23443a, trim: 0xffffff },
-  ria: { shirt: 0x9c1f48, trim: 0xf2c230, skin: 0xd79c74, pants: 0x86183c, hair: 0x4f2012, shine: 0x86401f, style: 'waves', shoe: 0xf2c230, glam: 1 }, kabir: { shirt: 0x2c8a55, trim: 0x1f6b3f, skin: 0xb97a50, pants: 0x20262e, style: 'neat', shoe: 0x5a3a22 },
+  ria: { shirt: 0x33458e, trim: 0xf1cc81, skin: 0xe7ae89, pants: 0x273663, hair: 0x19171e, shine: 0x393240, style: 'ria', shoe: 0xc69a54, glam: 1 }, kabir: { shirt: 0x2c8a55, trim: 0x1f6b3f, skin: 0xb97a50, pants: 0x20262e, style: 'neat', shoe: 0x5a3a22 },
   driver: { shirt: 0xb8935a, skin: 0x8a5637, style: 'neat', trim: 0xa07c48, pants: 0x6b5638 },
 };
 export function updatePeople(dt) { lalit.update(dt); folk.forEach(p => p.update(dt)); }

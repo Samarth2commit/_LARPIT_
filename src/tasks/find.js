@@ -6,7 +6,7 @@ import { caption } from '../scenes.js';
 import { lalit } from '../people.js';
 import { onPress, showPad, axis, isHeld } from '../input.js';
 import { nearest, gap, towards } from '../reach.js';
-import { sfx, speak, dur } from '../audio.js';
+import { sfx, speak, dur, preload } from '../audio.js';
 import { buzz } from '../haptics.js';
 import { G, later, award } from '../state.js';
 import { tr, setText } from '../lang.js';
@@ -16,6 +16,7 @@ const SAY = { cakes: 'Cheesecake ₹420?! Phool saste the.', books: '"Time pe ka
 export const hideRia = () => { const ok = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]; G.date.table = ok[Math.floor(Math.random() * ok.length)]; };      // never right next to the door
 export default function (ctx) {
   if (G.date.table === undefined) hideRia(); const C = cafeRoom(), F = guests(C, G.date.table), r = lalit.root, L = ctx.layer, tall = camera.aspect < 1, v = new THREE.Vector3(), eye = new THREE.Vector3(), aimAt = new THREE.Vector3(), from = new THREE.Vector3(), fromAt = new THREE.Vector3();
+  preload([...F.seats.filter(s => !s.ria).map(s => s.line), ...Object.values(CLUES), ...Object.values(SAY)]);
   lalit.wear('date'); lalit.face('cross'); r.position.set(-1, 0, 5.5); r.rotation.y = Math.PI; shiftable(true, false, 99); hint(HOME);
   L.innerHTML = '<div class="gauge"><span></span></div><div class="tag" hidden></div>'; const text = L.querySelector('.gauge span'), tag = L.lastChild, pads = () => showPad([['←', 'ArrowLeft'], ['↑', 'ArrowUp'], ['↓', 'ArrowDown'], ['→', 'ArrowRight'], ['Ask', 'Space']], true); pads();
   const mark = live(group()); ring(.34, .035, glow(0xffd257), 0, .05, 0, mark).rotation.x = Math.PI / 2; mark.visible = false;
