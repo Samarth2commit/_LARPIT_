@@ -20,7 +20,7 @@ These four phases are the current work plan. The historical hackathon checklist 
 
 **Move on when:** Controller movement and actions work in the relevant scenes without changing keyboard and mouse controls, the build passes, and the user says **next**.
 
-### Phase 3: Add haptics / vibration — pending
+### Phase 3: Add haptics / vibration — done, real device check pending
 
 - Add a small helper for guarded `navigator.vibrate(...)` and `gamepad.vibrationActuator.playEffect('dual-rumble', ...)` calls.
 - Use light pulses for pickup, jersey equip, lane switch and jump; stronger pulses for hits; a short pulse for scene transitions.

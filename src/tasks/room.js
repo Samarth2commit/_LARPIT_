@@ -6,6 +6,7 @@ import { bat } from '../props.js';
 import { lalit } from '../people.js';
 import { onPress, showPad, axis, isHeld } from '../input.js';
 import { sfx, speak, dur } from '../audio.js';
+import { buzz } from '../haptics.js';
 import { later } from '../state.js';
 import { tr, setText } from '../lang.js';
 // x, z = where he stands. fx, fz = what he looks at. open = how the place moves, k goes from 0 to 1
@@ -34,7 +35,7 @@ export default function (ctx) {
   const L = ctx.layer; L.innerHTML = `<div class="found">${ITEMS.map(i => `<span>${i[0]}</span>`).join('')}<span>👕</span></div><div class="tag" hidden></div>`; const found = L.firstChild, tag = L.lastChild, v = new THREE.Vector3();
   const mark = live(group()); ring(.34, .035, glow(0xffd257), 0, .05, 0, mark).rotation.x = Math.PI / 2; const pads = () => showPad(mode === 'room' ? [['←', 'ArrowLeft'], ['↑', 'ArrowUp'], ['↓', 'ArrowDown'], ['→', 'ArrowRight'], ['Search', 'Space']] : [['←', 'ArrowLeft'], ['Take it', 'Space'], ['→', 'ArrowRight']]); pads();
   const near = () => { let b = null, d = 1.05; for (const s of [...spots, closet]) { if (s.seen || (s.closet && wardrobeDone)) continue; const q = Math.hypot(s.x - r.position.x, s.z - r.position.z); if (q < d) { d = q; b = s; } } return b; };
-  const got = i => { if (collected.has(i)) return; collected.add(i); found.children[i].className = 'on'; if (collected.size === 4 && !transitioning) { transitioning = true; lalit.play('cheer'); later(900, ctx.done); busy = 9; } };
+  const got = i => { if (collected.has(i)) return; collected.add(i); buzz(i === 3 ? 'equip' : 'pick'); found.children[i].className = 'on'; if (collected.size === 4 && !transitioning) { transitioning = true; lalit.play('cheer'); later(900, ctx.done); busy = 9; } };
   const search = s => {
     goal = null; if (s.closet) { mode = 'closet'; pads(); r.visible = false; sfx('door'); setText(document.getElementById('hint'), '← → to look through · Space to take'); later(250, () => speak('Blue jersey. Number 5. Kahan hai?')); return; }
     busy = 1; s.on = true; face = Math.atan2(s.fx - s.x, s.fz - s.z); r.position.set(s.x, 0, s.z); lalit.play('search'); sfx('drag'); s.did = false;

@@ -5,6 +5,7 @@ import { lalit, extra, LOOKS } from '../people.js';
 import { onPress, showPad, isHeld } from '../input.js';
 import { G } from '../state.js';
 import { sfx, speak, dur } from '../audio.js';
+import { buzz } from '../haptics.js';
 export const LEN = 255;
 // How to get past: jump over low things, slide under high things. v = its own speed.
 const OBS = {
@@ -42,13 +43,13 @@ export default function (ctx) {
   let x = 0, y = 0, vy = 0, e = 100, tired = 0, trip = 0, duck = 0, v = 0, lace = !!G.evidence.shoes, t = 0, step = 0, cam = 0, chase = 0, wantChase = 0, near = false, jumpAt = -9;
   const L = ctx.layer; L.innerHTML = '<div class="gauge">Energy <div class="meter"><i style="transition:none"></i></div></div><div class="track"><b></b><span>🏏</span></div>'; const bar = L.querySelector('i'), dot = L.querySelector('b');
   showPad([['Jump', 'Space'], ['Slide', 'ArrowDown'], ['Sprint →', 'ArrowRight']]);
-  const jump = () => { vy = 6.4; duck = 0; jumpAt = -9; lalit.play('jump'); sfx('jump'); puff(x, .1, 0, { n: 5 }); };
+  const jump = () => { vy = 6.4; duck = 0; jumpAt = -9; lalit.play('jump'); sfx('jump'); buzz('jump'); puff(x, .1, 0, { n: 5 }); };
   const off = onPress(c => {
     if (c === 'KeyC') { wantChase = 1 - wantChase; sfx('whoosh'); } if (ctx.blocked || trip > 0) return;
     if (/Space|ArrowUp|KeyW/.test(c)) { if (y === 0) jump(); else jumpAt = t; }                              // pressed just before landing: he jumps again when he lands
-    if (/ArrowDown|KeyS/.test(c)) { duck = .8; if (y > 0) vy = -9; lalit.play('slide'); sfx('whoosh'); puff(x, .1, 0, { n: 6 }); }
+    if (/ArrowDown|KeyS/.test(c)) { duck = .8; if (y > 0) vy = -9; lalit.play('slide'); sfx('whoosh'); buzz('jump'); puff(x, .1, 0, { n: 6 }); }
   });
-  const stumble = (m, line) => { trip = .85; duck = 0; lalit.play('fall'); lalit.face('shock'); ctx.float(m, 'warn'); sfx('trip'); shake(.3); puff(x, .2, 0, { n: 12 }); if (line) { speak(line); lalit.talk(dur(line)); } };
+  const stumble = (m, line) => { trip = .85; duck = 0; lalit.play('fall'); lalit.face('shock'); ctx.float(m, 'warn'); sfx('trip'); shake(.3); buzz('hit'); puff(x, .2, 0, { n: 12 }); if (line) { speak(line); lalit.talk(dur(line)); } };
   lalit.root.rotation.y = Math.PI / 2; speak('Side, side, side!');
   return {
     slide: true,
@@ -62,9 +63,9 @@ export default function (ctx) {
         if (vy || y > 0) { vy -= 17 * dt; y = Math.max(0, y + vy * dt); if (y === 0) { vy = 0; puff(x, .1, 0, { n: 4 }); if (t - jumpAt < .2 && trip <= 0) jump(); } }
         for (const o of obs) {
           if (o.v && !o.hit && o.x - x < 16) { o.x += o.v * dt; o.g.position.y = o.roll ? Math.abs(Math.sin(t * 5)) * .12 : Math.abs(Math.sin(t * 13)) * .06; if (o.roll) o.g.children[0].rotation.z += dt * 9; } o.g.position.x = o.x;
-          if (!o.hit && Math.abs(o.x - x) < .45 && (o.high ? duck <= 0 : y < (o.splash ? .15 : .5))) { o.hit = true; if (o.splash) { sfx('splash'); puff(x, .2, 0, { c: 0x8fd0ee, n: 18, size: .1, up: 2.6, gravity: 7 }); e = Math.max(5, e - 25); ctx.float('Splash! Slippery', 'warn'); trip = .35; } else stumble(o.high ? 'Bonk! Slide under it' : { dog: 'Woof! Jump over', ball: 'Football! Jump over' }[o.k] || 'Tripped! Jump over it', o.k === 'dog' ? 'Arre bhai, dekh ke!' : ''); }
+          if (!o.hit && Math.abs(o.x - x) < .45 && (o.high ? duck <= 0 : y < (o.splash ? .15 : .5))) { o.hit = true; if (o.splash) { sfx('splash'); buzz('hit'); puff(x, .2, 0, { c: 0x8fd0ee, n: 18, size: .1, up: 2.6, gravity: 7 }); e = Math.max(5, e - 25); ctx.float('Splash! Slippery', 'warn'); trip = .35; } else stumble(o.high ? 'Bonk! Slide under it' : { dog: 'Woof! Jump over', ball: 'Football! Jump over' }[o.k] || 'Tripped! Jump over it', o.k === 'dog' ? 'Arre bhai, dekh ke!' : ''); }
         }
-        for (const c of cups) if (!c.got) { c.g.rotation.y += dt * 3; c.g.position.y = c.y + Math.sin(t * 4 + c.x) * .08; if (Math.abs(c.x - x) < .6 && Math.abs(c.y - (y + 1)) < .85) { c.got = true; c.g.visible = false; e = Math.min(100, e + 40); tired = 0; sfx('sip'); sfx('pick'); ctx.float('Chai! Energy up', 'good'); puff(c.x, c.y, 0, { c: 0xffd257, n: 10, size: .07 }); } }
+        for (const c of cups) if (!c.got) { c.g.rotation.y += dt * 3; c.g.position.y = c.y + Math.sin(t * 4 + c.x) * .08; if (Math.abs(c.x - x) < .6 && Math.abs(c.y - (y + 1)) < .85) { c.got = true; c.g.visible = false; e = Math.min(100, e + 40); tired = 0; sfx('sip'); sfx('pick'); buzz('pick'); ctx.float('Chai! Energy up', 'good'); puff(c.x, c.y, 0, { c: 0xffd257, n: 10, size: .07 }); } }
         if (y === 0 && trip <= 0) { lalit.play(duck > 0 ? 'slide' : tired > 0 ? 'tired' : 'run', sprint ? 1.25 : .9); lalit.face(tired > 0 ? 'sad' : sprint ? 'cross' : 'calm'); if ((step += v * dt) > 1.7) { step = 0; if (duck <= 0) sfx('step'); if (sprint || duck > 0) puff(x - .3, .08, 0, { n: 2, size: .09, speed: .6 }); } }
         if (!near && x > LEN - 24) { near = true; speak('Bas, pahunch gaya!'); lalit.talk(1); }
       }

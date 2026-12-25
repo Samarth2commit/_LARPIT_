@@ -7,7 +7,8 @@ const $ = id => document.getElementById(id), DIRS = ['ArrowUp', 'ArrowDown', 'Ar
 const KEYS = { 0: 'Space', 1: 'Escape', 2: 'KeyR', 3: 'KeyC', 4: 'KeyQ', 5: 'KeyE', 9: 'KeyP' };          // A, B, X, Y, LB, RB, Start
 const pads = () => { try { return [...navigator.getGamepads()].filter(p => p?.connected && p.mapping === 'standard'); } catch { return []; } };      // not every browser has it, and some block it
 export const padOn = () => pads().length > 0;
-const down = new Map(), keys = new Set(); let used = false, dirs = [], uiDir = '', cur = null, press = false;
+export const padInUse = () => used ? pads().find(p => p.index === last) || pads()[0] : undefined;
+const down = new Map(), keys = new Set(); let used = false, last = 0, dirs = [], uiDir = '', cur = null, press = false;
 const key = (type, code) => dispatchEvent(new KeyboardEvent(type, { code, cancelable: true }));
 const hold = c => { keys.add(c); key('keydown', c); }, drop = c => { if (keys.delete(c)) key('keyup', c); };
 const use = on => { if (used !== on) { used = on; document.body.classList.toggle('pad', on); } };
@@ -53,6 +54,7 @@ export function pollPad(dt, task) {
   const on = i => all.some(p => p.buttons[i]?.pressed), cross = [12, 13, 14, 15].map(on); let x = 0, y = 0;
   for (const p of all) { const [a = 0, b = 0] = p.axes; if (Math.hypot(a, b) > Math.hypot(x, y)) { x = a; y = b; } }
   if (Math.hypot(x, y) < DEAD) x = y = 0;
+  for (const p of all) if (p.buttons.some(b => b.pressed) || Math.hypot(p.axes[0], p.axes[1]) >= DEAD) last = p.index;
   if (x || y || cross.includes(true) || Object.keys(KEYS).some(on)) use(true);
   const list = choices(), pointing = !list && task?.cursor, free = !list && task?.free, dir = free ? direction(cross, 0, 0) : direction(cross, x, y), before = document.activeElement;
   stick[0] = free ? x : 0; stick[1] = free ? -y : 0;

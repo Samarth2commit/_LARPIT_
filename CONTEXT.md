@@ -35,6 +35,7 @@ Vite, plain JavaScript modules, three.js 0.188, and @anthropic-ai/sdk on the ser
 - src/phone.js: chat, reply buttons, typed lies, playBeat(beat), roast(ending)
 - src/input.js: keyboard and on-screen buttons
 - src/gamepad.js: controller. Sends the same key events as the keyboard. A task can return free, cursor or slide to change how the controller acts
+- src/haptics.js: buzz(kind), short vibrations on the controller or phone
 - src/audio.js: sfx(name), speak(text), music(name), ambience(level), mute button
 - src/lang.js: all text in both languages. src/controls.js: the picture of the keys for each mission
 - src/lines.js: every spoken line. src/voices.json and src/voices-en.json: made by scripts/voices.mjs, do not edit

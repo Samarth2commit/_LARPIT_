@@ -8,6 +8,7 @@ import { render, stageUpdate, stats } from './stage.js';
 import { lalit, updatePeople, takePortraits, faces } from './people.js';
 import { showPad, onPress, held } from './input.js';
 import { pollPad, watchPads } from './gamepad.js';
+import { buzz } from './haptics.js';
 import { startAudio, sfx, music, hurry, ambience, audioTick, dur, preload, freeze } from './audio.js';
 import * as S from './scenes.js';
 import brush from './tasks/brush.js'; import room from './tasks/room.js'; import shoes from './tasks/shoes.js';
@@ -66,7 +67,7 @@ function attempt(task, n, limit) {
     S.rest(); document.activeElement?.blur(); const extras = [.45, ...RULES.extraAt.filter(n => G.sus >= n).map((_, i) => .65 + i * .2)].map(k => k * limit); if (n === 0 || G.quiet > 0) extras.length = 0;
     let t = limit, inst, finished = false;
     const end = how => {
-      if (finished) return; finished = true; active = null; inst?.destroy(); unspam(); $('task').hidden = $('timer').hidden = true; showPad([]); $('taskLayer').replaceChildren(); hurry(0); if (how === 'won') sfx('good'); res(how);
+      if (finished) return; finished = true; active = null; inst?.destroy(); unspam(); $('task').hidden = $('timer').hidden = true; showPad([]); $('taskLayer').replaceChildren(); hurry(0); if (how === 'won') { sfx('good'); buzz('scene'); } res(how);
     };
     const ctx = { task, layer: $('taskLayer'), blocked: false, pause: false, float, done: () => end('won'), retry: () => { G.running = true; end('retry'); } };
     setText($('verb'), task.verb); setText($('hint'), task.id === 'photo' && G.known ? 'No faking now. Send any real photo' : task.hint); $('task').hidden = $('timer').hidden = false;

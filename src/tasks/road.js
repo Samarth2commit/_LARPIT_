@@ -4,6 +4,7 @@ import { roadWorld, vehicle, cow, fruitCart, manhole, barricade, dog } from '../
 import { lalit, extra, LOOKS } from '../people.js';
 import { onPress, showPad, axis } from '../input.js';
 import { sfx, speak, dur } from '../audio.js';
+import { buzz } from '../haptics.js';
 const END = 9, STEP = 1.2, Z = r => 12 - r * 2;
 export default function (ctx) {
   roadWorld(); shiftable(true, true, .7); const pos = { x: 0, row: 0 }; let stun = 0, hop = 1, from = [0, 12], to = [0, 12], dir = Math.PI, t = 0, next = null, wait = 0, barked = 0;
@@ -22,10 +23,10 @@ export default function (ctx) {
     if (ctx.blocked || stun > 0) return; if (hop < .75) { next = [mx, my]; return; }                       // a key pressed during a step is remembered, not lost
     const x = Math.max(-7.2, Math.min(7.2, pos.x + mx * STEP)), row = Math.max(0, Math.min(END, pos.row + my)); dir = mx ? Math.sign(mx) * Math.PI / 2 : my > 0 ? Math.PI : 0; if (x === pos.x && row === pos.row) return;
     const s = solid.find(o => o.row === row && Math.abs(o.x - x) < o.w); if (s) { ctx.float(s.m, 'warn'); sfx(s.moo ? 'moo' : 'pop'); if (s.moo) bark('Madam, side please!'); wait = .3; return; }
-    pos.x = x; pos.row = row; sfx('step'); wait = .27; go();
+    pos.x = x; pos.row = row; sfx('step'); buzz('step'); wait = .27; go();
   };
   const off = onPress(c => { const m = { ArrowUp: [0, 1], KeyW: [0, 1], ArrowDown: [0, -1], KeyS: [0, -1], ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0] }[c]; if (m) move(...m); });
-  const bump = (back, m) => { stun = .95; next = null; if (back) { pos.row -= 1; if (pos.row % 3 === 0 && pos.row) { const s = solid.find(o => o.row === pos.row && Math.abs(o.x - pos.x) < o.w); if (s) pos.x = Math.max(-7.2, Math.min(7.2, s.x + (pos.x < s.x ? -1 : 1) * (s.w + .25))); } } ctx.float(m, 'warn'); lalit.face('shock'); shake(.3); puff(lalit.root.position.x, .3, lalit.root.position.z); go(); };
+  const bump = (back, m) => { stun = .95; next = null; if (back) { pos.row -= 1; if (pos.row % 3 === 0 && pos.row) { const s = solid.find(o => o.row === pos.row && Math.abs(o.x - pos.x) < o.w); if (s) pos.x = Math.max(-7.2, Math.min(7.2, s.x + (pos.x < s.x ? -1 : 1) * (s.w + .25))); } } ctx.float(m, 'warn'); lalit.face('shock'); shake(.3); buzz('hit'); puff(lalit.root.position.x, .3, lalit.root.position.z); go(); };
   lalit.root.position.set(0, .08, 12); lalit.root.rotation.y = dir; let cx = 0, cz = 9;
   return {
     update(dt) {

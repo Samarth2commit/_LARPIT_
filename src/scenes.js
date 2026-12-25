@@ -1,4 +1,5 @@
 // The films between tasks, played live in 3D. Only the Skip button (or Esc) skips one, so a held key never does.
+import { buzz } from './haptics.js';
 import { look, camera, box, ball, cyl, group, live, still, glow, puff, shake, sign, followSun } from './stage.js';
 import { roadWorld, cricketGround, vehicle, bat, bottles, chaiClub, glass, cabin, bathroom } from './props.js';
 import { bedroom, DOOR } from './bedroom.js';
@@ -23,7 +24,7 @@ function line(who, text, rig) { caption(text, who); speak(text); (who === 'lalit
 function convo(from, lines, gap = .22) { let t = from; const L = lines.map(([who, text, rig]) => { const l = { who, text, rig, a: t, b: t + dur(text) }; t = l.b + gap; return l; }); preload(L.map(l => l.text)); return { L, end: t, tick(t, once) { L.forEach((l, i) => once('say' + i + l.text, l.a, () => line(l.who, l.text, l.rig))); }, now: t => L.filter(l => t >= l.a - .12).pop() }; }
 
 export function play(sec, text, fn) {
-  caption(text); stage.classList.add('film'); let t = 0; const done = new Set();
+  caption(text); stage.classList.add('film'); buzz('scene'); let t = 0; const done = new Set();
   const once = (name, when, f) => { if (t >= when && !done.has(name)) { done.add(name); f(); } };
   return new Promise(res => {
     const key = e => { if (e.code === 'Escape' && !G.paused && !e.defaultPrevented) end(true); };

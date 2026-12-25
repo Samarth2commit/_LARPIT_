@@ -23,4 +23,12 @@ Record each completed change here with its phase, files and actual checks. The c
 - Checked: `npm run build`; simulated controller in headless Chrome finished all six tasks; keyboard and mouse still work. This also covered the missing Phase 1 play check: the room was finished with jersey first and jersey last, moving on once.
 - Not checked: a physical controller, LB/RB, sound when the first press is on the controller, Firefox and Safari.
 
-Phases 3–4 have not started. Wait for the user to say **next** before each one.
+## 25 December 2026 — Development Phase 3: vibration
+
+- Added `src/haptics.js`: `buzz(kind)` vibrates the controller in use, otherwise the phone. Unsupported devices are ignored silently.
+- Light: road step, jump, slide. Medium: pickup and chai. Longer: jersey. Strong: traffic, people, obstacles, puddles and undone laces. Short: mission won and start of a film.
+- Triggers in `room.js`, `road.js`, `run.js`, `main.js`, `scenes.js`. `gamepad.js` now tells which controller is in use.
+- Checked: `npm run build`; every scene replayed with a simulated controller and the calls counted (room: 3 pickups and 1 jersey; run: 17 jumps and slides, one strong pulse per hit). Missing, rejecting and throwing APIs gave no console errors.
+- Not checked: how it feels on a real phone or controller.
+
+Phase 4 has not started. Wait for the user to say **next** before each one.
