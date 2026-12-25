@@ -1,5 +1,5 @@
 // The films between tasks, played live in 3D. Only the Skip button (or Esc) skips one, so a held key never does.
-import { buzz } from './haptics.js';
+import { buzz, rumble } from './haptics.js';
 import { look, camera, box, ball, cyl, group, live, still, glow, puff, shake, sign, followSun } from './stage.js';
 import { roadWorld, cricketGround, vehicle, bat, bottles, chaiClub, glass, cabin, bathroom } from './props.js';
 import { bedroom, DOOR } from './bedroom.js';
@@ -127,13 +127,13 @@ export async function autoComes() {
   roadWorld(); const r = lalit.root, a = vehicle('auto'); r.rotation.y = 0; r.position.set(1.1, .1, -5.4); lalit.play('wave'); lalit.face('happy'); extra(LOOKS.c, -1.6, -6.3, .4, 'laugh'); const c = convo(1.05, [['driver', 'Cricket ground? Baitho!']]), board = c.end, c2 = convo(board + .5, [['lalit', 'Chalo. Ab jhooth sach ho gaya.']]);
   await play(c2.end + .4, '', (t, once) => {
     c.tick(t, once); c2.tick(t, once); const w = wide(), come = out(part(t, 0, 1.2)), go = part(t, board + .8, c2.end + .4), x = mixN(-11, 1, come) + go * go * 13; a.g.position.set(x, t > 1.1 ? Math.exp(-(t - 1.1) * 4) * Math.abs(Math.sin((t - 1.1) * 14)) * .18 : 0, -4); a.g.rotation.z = (t > 1 && t < 1.5 ? -.07 * Math.sin(part(t, 1, 1.5) * Math.PI) : 0) + Math.sin(go * Math.PI) * .09; a.roll(.12 * (come < 1 || go > 0 ? 1 : 0));
-    once('horn', .7, () => sfx('horn')); if (t > board && t < board + .6) { const k = part(t, board, board + .5); r.position.set(1.1 - k * .3, .1 + Math.sin(k * Math.PI) * .5, mixN(-5.4, -4.1, k)); r.scale.setScalar(1 - k * .45); lalit.play('jump'); } once('in', board + .55, () => { r.visible = false; sfx('pop'); }); once('eng', board + .8, () => { sfx('engine'); puff(0, .4, -4, { c: 0x8d959b, n: 7, size: .16 }); }); look(-1.2, 2.1, .9 + (w - 1) * 5, .8, 1, -4.8);
+    rumble(go > 0 ? .25 + go * .45 : t > board + .5 ? .15 : 0); once('horn', .7, () => sfx('horn')); if (t > board && t < board + .6) { const k = part(t, board, board + .5); r.position.set(1.1 - k * .3, .1 + Math.sin(k * Math.PI) * .5, mixN(-5.4, -4.1, k)); r.scale.setScalar(1 - k * .45); lalit.play('jump'); } once('in', board + .55, () => { r.visible = false; sfx('pop'); }); once('eng', board + .8, () => { sfx('engine'); puff(0, .4, -4, { c: 0x8d959b, n: 7, size: .16 }); }); look(-1.2, 2.1, .9 + (w - 1) * 5, .8, 1, -4.8);
   });
 }
 // Lalit's own view from the back seat. gap(t) = how far the vehicles in front are spread out.
-function seat() {
+export function seat() {
   const jam = street(), cab = cabin(), d = extra(LOOKS.driver, 0, 0, Math.PI / 2, 'drive', cab); d.root.position.set(.02, .33, -.36); lalit.root.visible = false; const home = jam.map(j => j.g.position.x), front = ['bus', 'hatch', 'auto', 'sedan', 'scooter', 'auto'].map(k => vehicle(k)); front.forEach(f => (f.g.position.z = -7.2));
-  return { jam, cab, d, front, at(x, t, speed, open) { cab.position.set(x, Math.sin(t * 31) * .006 * (1 + speed * .3), -7.2); followSun(x); jam.forEach((j, i) => { const q = home[i] - 5; j.g.position.x = x + (q > 0 ? q * (1 + open * 3) + open * 6 : q * (1 + open * 5) - open * 6); j.g.position.y = -.03 + Math.abs(Math.sin(t * 17 + i)) * .012; j.roll(speed * .016); }); front.forEach((f, i) => { f.g.position.x = x + 4.9 + i * 4.3 + open * (22 + i * 16); f.g.position.y = -.03; f.roll(speed * .016); }); },
+  return { jam, cab, d, front, at(x, t, speed, open) { rumble(.1 + speed * .05 + Math.max(0, Math.sin(t * 2.3) * Math.sin(t * 5.1)) * speed * .045); cab.position.set(x, Math.sin(t * 31) * .006 * (1 + speed * .3), -7.2); followSun(x); jam.forEach((j, i) => { const q = home[i] - 5; j.g.position.x = x + (q > 0 ? q * (1 + open * 3) + open * 6 : q * (1 + open * 5) - open * 6); j.g.position.y = -.03 + Math.abs(Math.sin(t * 17 + i)) * .012; j.roll(speed * .016); }); front.forEach((f, i) => { f.g.position.x = x + 4.9 + i * 4.3 + open * (22 + i * 16); f.g.position.y = -.03; f.roll(speed * .016); }); },
     eye(t, turn = 0, up = 0) { const p = cab.position; look(p.x - .95, 1.52 + p.y + Math.sin(t * 2.1) * .008, p.z + .42, p.x + 5, 1.35 + up, p.z + .5 + turn); } };
 }
 export function rideIdle() { const s = seat(); let t = 0; ambience(.5); sceneUpdate = dt => { t += dt; s.at((t * 8) % 140 + 8, t, 8, 1); s.eye(t, Math.sin(t * .5) * .8 + (wide() < 1.2 ? .9 : 0)); }; }
@@ -154,7 +154,7 @@ export async function trafficJam() {
 async function jumpOut(w) {
   const jam = street(), a = vehicle('auto'), r = lalit.root, c = convo(.5, [['lalit', 'Rehne do. Main bhaag ke jaata hoon!']]); jam.forEach(j => { if (Math.abs(j.g.position.x) < 3 && j.g.position.z > -6) j.g.visible = false; }); a.g.position.set(0, 0, -5.1); r.visible = false; const q = 1.4;
   await play(3.9, '', (t, once) => {
-    c.tick(t, once); a.g.rotation.x = t < q ? Math.sin(t * 34) * .035 : 0; once('h1', .2, () => sfx('horn')); once('out', q, () => { r.visible = true; lalit.play('jump'); lalit.face('cross'); sfx('jump'); });
+    c.tick(t, once); a.g.rotation.x = t < q ? Math.sin(t * 34) * .035 : 0; if (t < q) rumble(.18); once('h1', .2, () => sfx('horn')); once('out', q, () => { r.visible = true; lalit.play('jump'); lalit.face('cross'); sfx('jump'); });
     if (t > q) { const k = part(t, q, q + .6), g = part(t, q + .8, 3.9); r.position.set(k * .4 + g * g * 9, Math.sin(k * Math.PI) * .9, mixN(-5, -.6, ease(k))); r.rotation.y = mixN(0, Math.PI / 2, ease(part(t, q + .5, q + .8))); once('land', q + .6, () => { puff(.4, .1, -.6); sfx('step'); }); once('go', q + .8, () => lalit.play('run', 1.3)); }
     const z = ease(part(t, 0, 1.3)); look(mixN(5, 1.6, z), mixN(4, 2.3, z), mixN(5, 4.4, z) * w, mixN(1, .8, z), 1.1, -3.6);
   });

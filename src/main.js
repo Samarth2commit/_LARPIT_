@@ -8,7 +8,7 @@ import { render, stageUpdate, stats } from './stage.js';
 import { lalit, updatePeople, takePortraits, faces } from './people.js';
 import { showPad, onPress, held } from './input.js';
 import { pollPad, watchPads } from './gamepad.js';
-import { buzz } from './haptics.js';
+import { buzz, rumbleTick } from './haptics.js';
 import { startAudio, sfx, music, hurry, ambience, audioTick, dur, preload, freeze } from './audio.js';
 import * as S from './scenes.js';
 import brush from './tasks/brush.js'; import room from './tasks/room.js'; import shoes from './tasks/shoes.js';
@@ -21,8 +21,8 @@ let active = null;
 
 function frame(now) {
   const dt = Math.min(.05, (now - frame.last) / 1000 || 0); frame.last = now; pollPad(dt, active?.inst);
-  if (G.paused) { render(); return requestAnimationFrame(frame); }
-  runJobs(dt); tick(dt); active?.step(dt); S.sceneUpdate?.(dt); updatePeople(dt); stageUpdate(dt); audioTick(dt); drawHud(); render(); requestAnimationFrame(frame);
+  if (G.paused) { rumbleTick(); render(); return requestAnimationFrame(frame); }
+  runJobs(dt); tick(dt); active?.step(dt); S.sceneUpdate?.(dt); rumbleTick(); updatePeople(dt); stageUpdate(dt); audioTick(dt); drawHud(); render(); requestAnimationFrame(frame);
 }
 // Shows a card and waits for a button. Resolves with the number of the button: 0 is the main one.
 function card(html, buttons, cls = '', focus = true) {
