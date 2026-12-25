@@ -61,7 +61,7 @@ Its own phase plan is in [GF module 2.md](<GF module 2.md>).
 |---|---|---|
 | 1. Ria's call | Pick a reply. She says what she wants: navy shirt, sunflowers, no red roses | 10 |
 | 2. Get ready | Run freely around the room: wash the face (5), comb the hair (5), search for the navy shirt (10). Iron and perfume are below | 20 |
-| | Iron 12 creases without standing still | 15 |
+| | Iron 12 creases without standing still | 10 |
 | | Hold and release the perfume in the green | 10 |
 | 3. Bouquet | Build it by hand: six stems into the paper, then wind the ribbon. Sunflowers are right, red roses and plastic lose points | 15 |
 | 4. Story for Sam | The wallet is in his other trousers. Get ₹500 without mentioning the date | 10 |
