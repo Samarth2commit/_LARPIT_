@@ -55,4 +55,30 @@ export const LINES = {
   'Aaj toh chhakka pakka!': ['lalit', 'आज तो छक्का पक्का!'], 'Pehle ball toh dekh, 5 minutes!': ['sam', 'पहले ball तो देख, five minutes!'], 'Shot yaar! Kya maara hai!': ['sam', 'Shot यार! क्या मारा है!'], 'Isi ke liye toh bhaaga tha!': ['lalit', 'इसी के लिए तो भागा था!'],
   'Pehle… brush.': ['lalit', 'पहले... brush.'],
   'From tomorrow, no more larping.': ['lalit', 'कल से, no more larping!'], 'Tomorrow, 7 AM?': ['sam', 'कल, सुबह सात बजे?'], "I'm already awake.": ['lalit', 'मैं तो already जागा हुआ हूँ!'],
+  // ---------- the evening with Ria ----------
+  'Kya over tha bhai! Chai meri taraf se.': ['sam', 'क्या over था भाई! चाय मेरी तरफ़ से!'], 'Aaj ka din perfect hai. Kuch bhoola toh nahi?': ['lalit', 'आज का दिन perfect है! कुछ भूला तो नहीं?'],
+  'Ria?! Arre… aaj toh DATE thi!': ['lalit', 'रिया?! अरे... आज तो date थी!'], 'Kaun hai?': ['sam', 'कौन है?'], 'Koi nahi! Woh… hostel warden.': ['lalit', 'कोई नहीं! वो... hostel warden!'],
+  // Ria's call
+  'Kahan ho?': ['ria', 'कहाँ हो?'], 'Hello? Aadhe ghante mein date hai. 7:30, yaad hai na?': ['ria', 'Hello? आधे घंटे में date है। साढ़े सात बजे, याद है ना?'],
+  'Woh navy shirt pehenna. Aur red roses mat lana, mujhe sunflowers pasand hain.': ['ria', 'वो navy shirt पहनना। और red roses मत लाना, मुझे sunflowers पसंद हैं।'], 'Toh… ready ho?': ['ria', 'तो... ready हो?'],
+  'Haan, ready hoon! 7:30 pe milte hain.': ['lalit', 'हाँ, ready हूँ! साढ़े सात बजे मिलते हैं!'], 'Perfect. Late mat hona!': ['ria', 'Perfect! Late मत होना!'],
+  'Bas 5 minutes mein pahunchta hoon.': ['lalit', 'बस, five minutes में पहुँचता हूँ!'], '5 minutes? Date toh 7:30 pe hai. Bhool gaye the na?': ['ria', 'Five minutes? Date तो साढ़े सात बजे है। भूल गए थे ना?'],
+  'Date? Kaunsi date?': ['lalit', 'Date? कौन सी date?'], 'KYA?! Phir se bolo.': ['ria', 'क्या?! फिर से बोलो!'],
+  // getting ready
+  "Bhaiya, Boys' Hostel! Jaldi!": ['lalit', 'भैया, Boys Hostel! जल्दी!'], 'Muh dhona, baal set. Ab shirt!': ['lalit', 'मुँह धोना, बाल set... अब shirt!'], 'Mil gayi! Par itni crumpled?': ['lalit', 'मिल गई! पर इतनी crumpled?!'], 'Ready! Kya lag raha hoon!': ['lalit', 'Ready! क्या लग रहा हूँ!'],
+  // the flower stall and Sam's money
+  'Wallet… wallet kahan hai?!': ['lalit', 'Wallet... wallet कहाँ है?!'], 'Purani pant mein! Sam se maangta hoon.': ['lalit', 'पुरानी pant में! Sam से माँगता हूँ।'],
+  'Bhai, ₹500 bhej de. Urgent hai.': ['lalit', 'भाई, पाँच सौ रुपये भेज दे! Urgent है!'], 'Kis liye? Abhi toh saath mein chai pi thi.': ['sam', 'किस लिए? अभी तो साथ में चाय पी थी!'],
+  'Hostel ka mess bill. Aaj last date hai.': ['lalit', 'Hostel का mess bill! आज last date है!'], 'Achha. Bhej diya ₹500. Kal wapas!': ['sam', 'अच्छा, भेज दिया पाँच सौ। कल वापस!'],
+  'Hostel ka fan toot gaya. Fine bharna hai.': ['lalit', 'Hostel का fan टूट गया, fine भरना है!'], 'Fan? Tune toda? …Theek hai, bhej diya.': ['sam', 'Fan? तूने तोड़ा?! ...ठीक है, भेज दिया।'],
+  'Hostel ke liye… phool lene hain.': ['lalit', 'Hostel के लिए... फूल लेने हैं।'], 'PHOOL? Hostel ke liye? Sach bol.': ['sam', 'फूल?! Hostel के लिए? सच बोल!'],
+  // Ria's messages during the missions
+  'Shirt mil gayi? Navy wali!': ['ria', 'Shirt मिल गई? Navy वाली!'], 'Haan haan, pehen li!': ['lalit', 'हाँ हाँ, पहन ली!'], 'Main nikal gayi. Tum kahan ho?': ['ria', 'मैं निकल गई। तुम कहाँ हो?'], 'Raste mein hoon!': ['lalit', 'रास्ते में हूँ!'],
+  'Main cafe mein hoon. Akeli.': ['ria', 'मैं cafe में हूँ। अकेली।'], 'Bas 5 minutes!': ['lalit', 'बस, five minutes!'],
+  // the shoe
+  'Arre! Sole nikal gaya!': ['lalit', 'अरे! Sole निकल गया!'], 'Bhaiya, jaldi! Date hai!': ['lalit', 'भैया, जल्दी! Date है!'], 'Baitho. Paanch keel lagegi.': ['mochi', 'बैठो। पाँच कील लगेंगी।'],
+  // the cafe
+  'Pata hai kitne baje hain?': ['ria', 'पता है कितने बजे हैं?'], 'Sorry! Shoe ka sole nikal gaya. Sach mein!': ['lalit', 'Sorry! Shoe का sole निकल गया! सच में!'], 'Naya bahana hai… par shoe sach mein toota hai.': ['ria', 'नया बहाना है... पर shoe सच में टूटा है!'],
+  'Yeh… tumhare liye.': ['lalit', 'ये... तुम्हारे लिए।'], 'Sunflowers! Tumhe yaad tha.': ['ria', 'Sunflowers! तुम्हें याद था!'], 'Hmm. Sunflowers bola tha. Par cute hai.': ['ria', 'Hmm. Sunflowers बोला था... पर cute है।'], 'Baitho. Agli baar 7:30 matlab 7:30.': ['ria', 'बैठो। अगली बार, साढ़े सात मतलब साढ़े सात!'],
+  'Ria! Sorry, main… yeh kaun hai?': ['lalit', 'रिया! Sorry, मैं... ये कौन है?'], 'Kabir. Woh time pe aaya tha.': ['ria', 'कबीर। वो time पे आया था।'], 'Hi bro. Nice flowers.': ['kabir', 'Hi bro. Nice flowers!'], 'Bahut late ho gaye, Lalit.': ['ria', 'बहुत late हो गए, ललित।'], 'Koi na… main bas 5 minutes mein aata hoon.': ['lalit', 'कोई ना... मैं बस, five minutes में आता हूँ।'],
 };

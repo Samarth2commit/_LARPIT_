@@ -1,8 +1,13 @@
 // Makes public/audio/v/*.mp3, src/voices.json (Hinglish) and src/voices-en.json (English) with Sarvam. Skips lines that already exist.
+// With --check it needs no key and makes nothing: it only lists the lines that are still silent.
 import { SarvamAIClient } from 'sarvamai';
 import fs from 'node:fs'; import { createHash } from 'node:crypto'; import { execFileSync } from 'node:child_process';
 import { LINES } from '../src/lines.js'; import { EN } from '../src/lang.js';
-const WHO = { lalit: ['rahul', 1.12], sam: ['shubh', 1.12], driver: ['kabir', 1.08], mate: ['sumit', .95] };
+const WHO = { lalit: ['rahul', 1.12], sam: ['shubh', 1.12], driver: ['kabir', 1.08], mate: ['sumit', .95], ria: ['priya', 1.08], kabir: ['aditya', 1], mochi: ['anand', 1] };
+if (process.argv.includes('--check')) {
+  for (const lang of ['voices', 'voices-en']) { const have = JSON.parse(fs.readFileSync(`src/${lang}.json`)), no = Object.keys(LINES).filter(t => !have[t] || !fs.existsSync(`public/audio/v/${have[t][0]}.mp3`)); console.log(`${lang}: ${Object.keys(LINES).length - no.length} of ${Object.keys(LINES).length} lines have a voice`); no.forEach(t => console.log(`  silent  ${LINES[t][0]}: ${t}`)); }
+  const lost = Object.values(LINES).filter(([who]) => !WHO[who]); if (lost.length) console.log('No speaker for', lost); process.exit(0);
+}
 const client = new SarvamAIClient({ apiSubscriptionKey: process.env.SARVAM_API_KEY, maxRetries: 4 }), dir = 'public/audio/v/', out = { hi: {}, en: {} }; let made = 0, bad = 0;
 // English voices read the English text. Words in capitals are for the eye only, so they are not spelled out.
 const english = t => (EN[t] ?? t).replace(/\b[A-Z]{3,}\b/g, w => (w === 'GPS' ? w : w.toLowerCase())).replace(/["…]/g, m => (m === '…' ? '... ' : ''));

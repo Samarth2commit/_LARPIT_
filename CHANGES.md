@@ -57,3 +57,8 @@ Record each completed change here with its phase, files and actual checks. The c
 - Ria writes during Get ready, the run and Fix the shoe, using Sam's pop-up. No answer in 6 seconds costs 3 points. Changed `data.js`, `main.js`, `state.js`, `date.js`, `controls.js` and `lang.js`.
 - Fixed: being late cost one point more than the minutes shown.
 - Checks and what is still open: `GF module 2.md`.
+
+## 25 December 2026 — GF module Phase 3: voices, prepared
+
+- Added the 50 evening lines to `src/lines.js`, three speakers and a `--check` option to `scripts/voices.mjs`.
+- No audio was made: there is no Sarvam key on this computer. The evening is still silent, with captions.

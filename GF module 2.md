@@ -6,7 +6,7 @@ The phase plan for the Girlfriend module. Rules, points and files: Phase 5 in [P
 |---|---|---|
 | 1 | The whole evening is playable | Done |
 | 2 | Ria texts during the missions | Done, real phone and controller check pending |
-| 3 | Voices | Needs the Sarvam key |
+| 3 | Voices | Lines and speakers ready. The audio needs the Sarvam key |
 | 4 | Real players and fair numbers | Needs two or more people |
 | 5 | Go live | Needs the team's OK |
 
@@ -44,8 +44,13 @@ Checked on 25 December with an automated player in Chrome:
 
 ## Phase 3: voices
 
-- [ ] Input: the Sarvam key in `.env` (never in chat or Git), and a voice for Ria, Kabir and the cobbler
-- [ ] Add every new line to `src/lines.js` and the speakers to `scripts/voices.mjs`, then run the script
+- [x] All 50 silent lines are in `src/lines.js`
+- [x] Speakers in `scripts/voices.mjs`: Ria is priya, Kabir is aditya, the cobbler is anand. Chosen by name only, nobody has heard them
+- [x] `node scripts/voices.mjs --check` lists the lines that are still silent. It needs no key
+- [ ] Input: `SARVAM_API_KEY=...` in `.env` (never in chat or Git). This uses Sarvam credit for 100 clips, 50 in each language
+- [ ] Run `node --env-file=.env scripts/voices.mjs`, then the check again
+- [ ] Add the three new speakers to `CREDITS.md`
+- [ ] Play the evening again: the films follow the length of the voices
 - [ ] Listen to every line in both languages
 
 **Move on when:** no line in the evening is silent, and two voices never overlap. Until then the captions carry the story.
@@ -60,7 +65,8 @@ Checked on 25 December with an automated player in Chrome:
 
 ## Phase 5: go live
 
-- [ ] The team agrees. Merge `girlfriend-module` into `main` and push
+- [x] Merged into `main` and pushed to GitHub on 25 December (Phases 1 and 2)
+- [ ] heuris.live shows the new version
 - [ ] Play the evening once on the live site, on a laptop and a phone
 - [ ] Add the evening to `README.md` and check `CREDITS.md`
 
