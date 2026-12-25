@@ -49,7 +49,7 @@ Build and source checks passed on 25 December. Browser control was unavailable, 
 
 ## Module 2: the Girlfriend module
 
-### Phase 5: The date with Ria — playable, voices and human playtest pending
+### Phase 5: The date with Ria — playable, voice listening and human playtest pending
 
 Its own phase plan is in [GF module 2.md](<GF module 2.md>).
 
@@ -90,7 +90,7 @@ Its own phase plan is in [GF module 2.md](<GF module 2.md>).
 
 **Still open**
 
-- [ ] Voices for the new lines. They are silent now, with captions. Needs the Sarvam key, a woman's voice for Ria, a voice for Kabir, and the lines added to `src/lines.js`
+- [x] Voices for the new lines generated in both languages. Listening and evening play check remain open; the voice lines and speakers are in `src/lines.js` and `scripts/voices.mjs`.
 - [ ] A real person plays it. Is 60 points fair? Did they remember the sunflowers?
 - [ ] A real touch phone and a real controller
 

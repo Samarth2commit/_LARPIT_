@@ -6,7 +6,7 @@ The phase plan for the Girlfriend module. Rules, points and files: Phase 5 in [P
 |---|---|---|
 | 1 | The whole evening is playable | Done |
 | 2 | Ria texts during the missions | Done, real phone and controller check pending |
-| 3 | Voices | Lines and speakers ready. The audio needs the Sarvam key |
+| 3 | Voices | Audio generated in both languages; listening and evening play check pending |
 | 4 | Real players and fair numbers | Needs two or more people |
 | 5 | Go live | Needs the team's OK |
 
@@ -47,9 +47,10 @@ Checked on 25 December with an automated player in Chrome:
 - [x] All 50 silent lines are in `src/lines.js`
 - [x] Speakers in `scripts/voices.mjs`: Ria is priya, Kabir is aditya, the cobbler is anand. Chosen by name only, nobody has heard them
 - [x] `node scripts/voices.mjs --check` lists the lines that are still silent. It needs no key
-- [ ] Input: `SARVAM_API_KEY=...` in `.env` (never in chat or Git). This uses Sarvam credit for 100 clips, 50 in each language
-- [ ] Run `node --env-file=.env scripts/voices.mjs`, then the check again
-- [ ] Add the three new speakers to `CREDITS.md`
+- [x] Input: `SARVAM_API_KEY=...` in local `.env` (never in chat or Git). Sarvam credit used for 100 clips, 50 in each language
+- [x] Run `node --env-file=.env scripts/voices.mjs`, then the check again: 162 of 162 lines voiced in each language, 0 failures
+- [x] Add the three new speakers to `CREDITS.md`
+- [x] All 100 new files are readable mono 24 kHz MP3s; `npm run build` passes
 - [ ] Play the evening again: the films follow the length of the voices
 - [ ] Listen to every line in both languages
 

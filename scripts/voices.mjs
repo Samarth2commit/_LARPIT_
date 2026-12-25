@@ -8,6 +8,11 @@ if (process.argv.includes('--check')) {
   for (const lang of ['voices', 'voices-en']) { const have = JSON.parse(fs.readFileSync(`src/${lang}.json`)), no = Object.keys(LINES).filter(t => !have[t] || !fs.existsSync(`public/audio/v/${have[t][0]}.mp3`)); console.log(`${lang}: ${Object.keys(LINES).length - no.length} of ${Object.keys(LINES).length} lines have a voice`); no.forEach(t => console.log(`  silent  ${LINES[t][0]}: ${t}`)); }
   const lost = Object.values(LINES).filter(([who]) => !WHO[who]); if (lost.length) console.log('No speaker for', lost); process.exit(0);
 }
+if (!process.env.SARVAM_API_KEY) { console.error('SARVAM_API_KEY is missing. Add it to .env before generating voices.'); process.exit(1); }
+for (const command of ['ffmpeg', 'ffprobe']) {
+  try { execFileSync(command, ['-version'], { stdio: 'ignore' }); }
+  catch { console.error(`${command} is required before generating voices.`); process.exit(1); }
+}
 const client = new SarvamAIClient({ apiSubscriptionKey: process.env.SARVAM_API_KEY, maxRetries: 4 }), dir = 'public/audio/v/', out = { hi: {}, en: {} }; let made = 0, bad = 0;
 // English voices read the English text. Words in capitals are for the eye only, so they are not spelled out.
 const english = t => (EN[t] ?? t).replace(/\b[A-Z]{3,}\b/g, w => (w === 'GPS' ? w : w.toLowerCase())).replace(/["…]/g, m => (m === '…' ? '... ' : ''));
@@ -22,7 +27,7 @@ await Promise.all([1, 2, 3, 4, 5].map(async () => { for (let l; (l = todo.shift(
       execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'mp3', '-i', f + '.raw', '-af', 'silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,loudnorm=I=-16:TP=-1.5', '-ar', '24000', '-ac', '1', '-b:a', '48k', f]); fs.unlinkSync(f + '.raw'); made++;
     }
     out[lang][text] = [id, +(+execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f])).toFixed(2)];
-  } catch (e) { bad++; console.log('FAILED', text, e.statusCode || '', String(e.message).slice(0, 120)); }
+  } catch (e) { bad++; console.log('FAILED', text, e.statusCode || ''); }
 } }));
 for (const [lang, file] of [['hi', 'voices'], ['en', 'voices-en']]) {
 const o = out[lang], sorted = Object.fromEntries(Object.keys(LINES).filter(k => o[k]).map(k => [k, o[k]]));

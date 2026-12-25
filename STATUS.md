@@ -3,8 +3,8 @@
 Update this file after every prompt. Newest entry first.
 
 ## Now
-- `GF module 2.md` is the phase plan for the Girlfriend module. Its Phases 1 and 2 are done. Phase 3, voices: lines and speakers are ready, the audio needs the Sarvam key.
-- Module 2, the Girlfriend module (Phase 5 in `PHASES.md`), is playable from start to end. Its new lines have no voices yet, and no person has played it.
+- `GF module 2.md` is the phase plan for the Girlfriend module. Phases 1 and 2 are done. Phase 3 audio is generated in both languages; listening and evening play checks remain open.
+- Module 2, the Girlfriend module (Phase 5 in `PHASES.md`), is playable from start to end. No person has played it yet.
 - Current development sequence: Phases 1–3 are done. Phase 4 joystick code is implemented; live touch and desktop play checks remain open because browser control was unavailable. Details are in `PHASES.md` and `CHANGES.md`.
 - Playable from start to end on localhost, fully in 3D. Open /progress.html for pictures and shortcuts.
 - Next step: a person plays it once, then the AI key, then go live (Prompt 1).
@@ -19,7 +19,7 @@ Update this file after every prompt. Newest entry first.
 - New Brush, Room with wardrobe, longer Road and Run. Coloured timer. Camera can be turned by dragging (Room, Road, Run, Photo).
 
 ## Not tested
-- Module 2 by a real person, on a touch phone or with a physical controller. Its new lines are silent: they need the Sarvam key.
+- Module 2 by a real person, on a touch phone or with a physical controller. Its new voices have not been listened to or checked in the evening gameplay.
 - Phase 4 joystick on a real touch phone, runner swipe regression, and desktop visibility after this change.
 - How the vibrations feel on a real phone or controller. Only the calls were checked. iPhones do not support web vibration.
 - A real controller in the hand (only a simulated standard one in Chrome), LB/RB camera turning, and whether sound starts when the very first press is on the controller.
@@ -34,6 +34,7 @@ Update this file after every prompt. Newest entry first.
 ## Log
 | Time | Who | What changed | Tested |
 |---|---|---|---|
+| 25 Dec | Codex | GF module Phase 3: generated 100 new Sarvam voice clips, added speaker credits and generator preflight checks | `--check`: 162/162 lines in each language, 0 failures. All new clips are mono 24 kHz MP3s; build passed. Listening and evening play check pending because browser control was unavailable |
 | 25 Dec | Claude | GF module Phases 1 and 2 pushed to `main`. Phase 3 prepared: 50 lines, three speakers, `--check` in scripts/voices.mjs | `--check` runs without a key; every line spoken in the evening is in the list; `npm run build` passed. No audio made |
 | 25 Dec | Claude | GF module Phase 2: Ria texts in three missions, answer or lose 3 points. Late points now match the clock | Automated player in Chrome: answer, tap, ignore, restart, ending card, Sam's pop-up. `npm run build` passed. X on a controller not tried |
 | 25 Dec | Claude | Phase 2 check for Module 2: controller. No code change needed | Simulated controller in headless Chrome, in three parts: Ria's call, all four missions, ending card. No page errors. Sam's money call was not reached with the controller |

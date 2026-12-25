@@ -5,6 +5,7 @@
 | All 3D characters, vehicles, places and movements | Made for this project in code | Ours, GPL-3.0 |
 | All sound effects | Made for this project in code (Web Audio) | Ours, GPL-3.0 |
 | Voices of Lalit, Sam, the driver and the roommate (`public/audio/v`) | Computer voices from Sarvam AI (bulbul:v3: rahul, shubh, kabir, sumit) | Sarvam AI terms |
+| Voices of Ria, Kabir and the cobbler (`public/audio/v`) | Computer voices from Sarvam AI (bulbul:v3: priya, aditya, anand) | Sarvam AI terms |
 | Music `chai.mp3`: "Dhaka", shortened | Kevin MacLeod, incompetech.com | CC BY 4.0, creativecommons.org/licenses/by/4.0 |
 | Music `home.mp3`: "Sneaky Snitch", shortened | Kevin MacLeod, incompetech.com | CC BY 4.0 |
 | Music `road.mp3` and `run.mp3`: "Jalandhar", shortened, `run` is faster | Kevin MacLeod, incompetech.com | CC BY 4.0 |

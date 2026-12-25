@@ -62,3 +62,10 @@ Record each completed change here with its phase, files and actual checks. The c
 
 - Added the 50 evening lines to `src/lines.js`, three speakers and a `--check` option to `scripts/voices.mjs`.
 - No audio was made: there is no Sarvam key on this computer. The evening is still silent, with captions.
+
+## 25 December 2026 — GF module Phase 3: voices generated
+
+- Generated 100 new MP3 clips in `public/audio/v` for the 50 evening lines in Hinglish and English; updated `src/voices.json` and `src/voices-en.json`. The check reports 162 of 162 lines voiced in each language, with 0 generation failures.
+- Added Ria, Kabir and the cobbler to `CREDITS.md`. `scripts/voices.mjs` now checks for its key and FFmpeg tools before changing manifests, and keeps API error messages out of logs.
+- Checked: all 100 new clips are readable mono 24 kHz MP3s, `npm run build` and `git diff --check` pass, and `.env` is ignored by Git.
+- Still open: listen to every new line and play the evening to check film timing and voice overlap. Browser control was unavailable for the play check.
