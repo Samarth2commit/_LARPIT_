@@ -69,3 +69,16 @@ Record each completed change here with its phase, files and actual checks. The c
 - Added Ria, Kabir and the cobbler to `CREDITS.md`. `scripts/voices.mjs` now checks for its key and FFmpeg tools before changing manifests, and keeps API error messages out of logs.
 - Checked: all 100 new clips are readable mono 24 kHz MP3s, `npm run build` and `git diff --check` pass, and `.env` is ignored by Git.
 - Still open: listen to every new line and play the evening to check film timing and voice overlap. Browser control was unavailable for the play check.
+
+## 25 December 2026 — GF module Phase 4: playtest preparation
+
+- Added a two-player results table to `GF module 2.md`. Baseline is 100 available points, 60 needed, and mission limits of 80, 25, 55 and 35 seconds.
+- `npm run build` passed. No scoring numbers changed: player results, including one touch-phone run, are still needed before fair tuning can be judged.
+
+## 25 December 2026 — GF module Phase 5: live preparation
+
+- Updated `README.md` with the evening story, date rules, current voice count, controller support and the correct clone URL. Checked `CREDITS.md`; the new speakers are already credited.
+- The team reports Phase 4 complete, but its two player results were not provided. No scoring values were changed.
+- heuris.live responded with HTTP 200, but the live JavaScript did not contain the date module and a new voice file returned HTTP 404. Deployment and live laptop/phone play checks remain open.
+- `npm run build`, the voice manifest check (162 of 162 in each language), and `git diff --check` passed. Browser control was unavailable, so the live game could not be played here.
+- The team then asked to hold deployment to heuris.live. No deployment or push was performed.

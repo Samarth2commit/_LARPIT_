@@ -7,7 +7,7 @@ The game now has two modules. Phases 1 to 4 finish Module 1. Phase 5 is Module 2
 | Module | Story | Phases | State |
 |---|---|---|---|
 | 1. Cricket morning | Lalit is late for cricket and lies to Sam | 1 to 4 | Playable, device checks open |
-| 2. The Girlfriend module | The same evening, Lalit forgot his date with Ria | 5 | Playable, voices and human playtest open |
+| 2. The Girlfriend module | The same evening, Lalit forgot his date with Ria | 5 | Playable locally; deployment on hold at the team's request |
 
 These phases are the current work plan. The historical hackathon checklist below remains for project background. Work on one phase at a time, keep diffs minimal, run `npm run build` and check the changed gameplay, record results in `CHANGES.md` and `STATUS.md`, then wait for the user to say **next** before starting the following phase. Do not push, deploy or publish without a request.
 
@@ -49,7 +49,7 @@ Build and source checks passed on 25 December. Browser control was unavailable, 
 
 ## Module 2: the Girlfriend module
 
-### Phase 5: The date with Ria — playable, voice listening and human playtest pending
+### Phase 5: The date with Ria — playable locally, live deployment on hold
 
 Its own phase plan is in [GF module 2.md](<GF module 2.md>).
 

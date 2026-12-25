@@ -7,8 +7,8 @@ The phase plan for the Girlfriend module. Rules, points and files: Phase 5 in [P
 | 1 | The whole evening is playable | Done |
 | 2 | Ria texts during the missions | Done, real phone and controller check pending |
 | 3 | Voices | Audio generated in both languages; listening and evening play check pending |
-| 4 | Real players and fair numbers | Needs two or more people |
-| 5 | Go live | Needs the team's OK |
+| 4 | Real players and fair numbers | Team reports done; results not yet recorded here |
+| 5 | Go live | On hold: the team said not to deploy to heuris.live now |
 
 ## Phase 1: the whole evening is playable
 
@@ -62,6 +62,13 @@ Checked on 25 December with an automated player in Chrome:
 - [ ] Note their points, arrival time, flowers, and where they got stuck
 - [ ] Tune only `DATE` and `DATE_TASKS` in `src/data.js`
 
+| Player | Device | Points | Arrival | Flowers | Ending | Stuck or confused at |
+|---|---|---:|---|---|---|---|
+| 1 |  |  |  |  |  |  |
+| 2 |  |  |  |  |  |  |
+
+Baseline before player feedback: 100 points available, 60 needed for Date Saved; task limits are 80, 25, 55 and 35 seconds. Build passed. No numbers have been tuned yet.
+
 **Move on when:** a careful player usually gets Date Saved, and a careless one usually does not.
 
 ## Phase 5: go live
@@ -69,6 +76,8 @@ Checked on 25 December with an automated player in Chrome:
 - [x] Merged into `main` and pushed to GitHub on 25 December (Phases 1 and 2)
 - [ ] heuris.live shows the new version
 - [ ] Play the evening once on the live site, on a laptop and a phone
-- [ ] Add the evening to `README.md` and check `CREDITS.md`
+- [x] Add the evening to `README.md` and check `CREDITS.md`
+
+On 25 December, heuris.live returned HTTP 200, but its JavaScript did not contain the date module and a new voice clip returned HTTP 404. The team said not to deploy to heuris.live now. The team reports Phase 4 finished; its two player results have not been supplied for the table above.
 
 **Done when:** the live site plays the same as localhost.

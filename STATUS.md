@@ -3,6 +3,8 @@
 Update this file after every prompt. Newest entry first.
 
 ## Now
+- GF module Phase 5 is on hold: the team said not to deploy to heuris.live now. `README.md` covers the evening and `CREDITS.md` is current. The live site still serves an older build, so live laptop/phone play checks remain open.
+- The team reports GF module Phase 4 done; the two player results have not yet been supplied for the playtest table.
 - `GF module 2.md` is the phase plan for the Girlfriend module. Phases 1 and 2 are done. Phase 3 audio is generated in both languages; listening and evening play checks remain open.
 - Module 2, the Girlfriend module (Phase 5 in `PHASES.md`), is playable from start to end. No person has played it yet.
 - Current development sequence: Phases 1–3 are done. Phase 4 joystick code is implemented; live touch and desktop play checks remain open because browser control was unavailable. Details are in `PHASES.md` and `CHANGES.md`.
@@ -34,6 +36,9 @@ Update this file after every prompt. Newest entry first.
 ## Log
 | Time | Who | What changed | Tested |
 |---|---|---|---|
+| 25 Dec | Codex | Recorded the team's request to hold deployment to heuris.live | No deployment or push performed |
+| 25 Dec | Codex | GF module Phase 5: updated README for the evening; checked credits and live site | `npm run build` and voice manifest check passed. heuris.live returned 200 but served an older script; new voice asset returned 404. Live laptop/phone play not possible yet |
+| 25 Dec | Codex | GF module Phase 4 playtest table and baseline audit; no game code changed | `npm run build` passed; real player reports and device check pending |
 | 25 Dec | Codex | GF module Phase 3: generated 100 new Sarvam voice clips, added speaker credits and generator preflight checks | `--check`: 162/162 lines in each language, 0 failures. All new clips are mono 24 kHz MP3s; build passed. Listening and evening play check pending because browser control was unavailable |
 | 25 Dec | Claude | GF module Phases 1 and 2 pushed to `main`. Phase 3 prepared: 50 lines, three speakers, `--check` in scripts/voices.mjs | `--check` runs without a key; every line spoken in the evening is in the list; `npm run build` passed. No audio made |
 | 25 Dec | Claude | GF module Phase 2: Ria texts in three missions, answer or lose 3 points. Late points now match the clock | Automated player in Chrome: answer, tap, ignore, restart, ending card, Sam's pop-up. `npm run build` passed. X on a controller not tried |
