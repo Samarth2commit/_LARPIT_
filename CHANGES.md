@@ -45,3 +45,8 @@ Record each completed change here with its phase, files and actual checks. The c
 - Fixed while testing: a player could arrive at 7:17 and still be told he was late; Lalit stood in front of Kabir; on a phone the points badge was under the pause button and a flower label was cut off; the taxi was a dark sedan; the cobbler was called "Driver"; the key guide listed "Answer Sam".
 - Checked: see Phase 5 in `PHASES.md`.
 - Not checked: a real person, a touch phone, a controller, Firefox and Safari. New lines have captions but no voices.
+
+## 25 December 2026 — Development Phase 2: controller check for Module 2
+
+- No code change. A simulated standard controller played Ria's call, all four missions and the ending card.
+- Not checked: a physical controller, and Sam's money call with the controller (same phone code as Ria's call).

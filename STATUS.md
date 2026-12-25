@@ -18,7 +18,7 @@ Update this file after every prompt. Newest entry first.
 - New Brush, Room with wardrobe, longer Road and Run. Coloured timer. Camera can be turned by dragging (Room, Road, Run, Photo).
 
 ## Not tested
-- Module 2 by a real person, on a touch phone or with a controller. Its new lines are silent: they need the Sarvam key.
+- Module 2 by a real person, on a touch phone or with a physical controller. Its new lines are silent: they need the Sarvam key.
 - Phase 4 joystick on a real touch phone, runner swipe regression, and desktop visibility after this change.
 - How the vibrations feel on a real phone or controller. Only the calls were checked. iPhones do not support web vibration.
 - A real controller in the hand (only a simulated standard one in Chrome), LB/RB camera turning, and whether sound starts when the very first press is on the controller.
@@ -33,6 +33,7 @@ Update this file after every prompt. Newest entry first.
 ## Log
 | Time | Who | What changed | Tested |
 |---|---|---|---|
+| 25 Dec | Claude | Phase 2 check for Module 2: controller. No code change needed | Simulated controller in headless Chrome, in three parts: Ria's call, all four missions, ending card. No page errors. Sam's money call was not reached with the controller |
 | 25 Dec | Claude | Phase 5: Module 2, the evening with Ria. Fixed: arriving before 7:30, Kabir hidden, points badge under the pause button, cut-off flower label, wrong cab, wrong key guide | Automated player in Chrome with real key and mouse events: both endings, 1280x720 and 390x780, both languages, timeout, retry, skip, pause. Module 1 Brush and Room start, Run finished. `npm run build` passed |
 | 25 Dec | Codex | Phase 4: mobile joystick for Room and Road, action button for Room | Build, syntax and diff checks passed. Browser play check unavailable: browser access host and Windows native pipe did not connect |
 | 25 Dec | Claude | Phase 3: vibration for controller and phone (src/haptics.js) | Simulated controller in headless Chrome: all scenes replayed and the vibration calls counted. Unsupported, rejecting and throwing APIs: no console errors |

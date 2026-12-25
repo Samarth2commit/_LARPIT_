@@ -25,6 +25,8 @@ These phases are the current work plan. The historical hackathon checklist below
 - Map left stick with about 0.15 deadzone and D-pad to movement, lane changes and navigation. Map A/Cross to the scene's primary action and B/Circle to back, pause or crouch as appropriate.
 - Handle connection and disconnection, and keep runner controls intact. Check a standard/XInput pad in room and runner scenes, plus keyboard and mouse regression.
 
+Module 2 checked on 25 December with a simulated controller only: Ria's call and replies, shirt, iron, perfume, flowers, run, cobbler and ending card. No code change was needed.
+
 **Move on when:** Controller movement and actions work in the relevant scenes without changing keyboard and mouse controls, the build passes, and the user says **next**.
 
 ### Phase 3: Add haptics / vibration — done, real device check pending
@@ -81,6 +83,7 @@ Build and source checks passed on 25 December. Browser control was unavailable, 
 - [x] Whole evening, good player on 1280x720 in Hinglish, and bad player on 390x780 in English: both endings
 - [x] Time runs out, try again, skip, pause, "Try the date again"
 - [x] Module 1 leads into the evening, and its Run task still works
+- [x] All four missions, Ria's call and the ending card with a simulated controller
 - [x] `npm run build` passes, no page errors
 
 **Still open**
