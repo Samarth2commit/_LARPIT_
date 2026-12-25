@@ -2,6 +2,15 @@
 
 Record each completed change here with its phase, files and actual checks. The current sequence and acceptance criteria are in `PHASES.md`.
 
+## 25 December 2026 — The team's update list for the evening
+
+- Fixed the bat in Lalit's hand during Ria's call. He now holds a phone and stays seated.
+- New films: auto ride, rushing into the hostel and his room, leaving home.
+- `src/tasks/ready.js` is now free roaming, with new face wash and hair games. `src/tasks/flowers.js` is now bouquet building. `src/tasks/market.js` replaces the evening runner; `src/tasks/run.js` serves Module 1 only.
+- `src/haptics.js`: longer pulses on phones, and `rumble()` for vehicles, iron and perfume. `src/glyphs.js`: controller brand and button symbols.
+- Ria has a new look and a warmer voice, made with FFmpeg from the existing clips: 34 new files. The voice script needs its key only for lines that were never recorded.
+- Points still add up to 100: iron and market 10 each, face wash and hair 5 each. The evening clock is 240 seconds, 8 per game minute.
+
 ## 25 December 2026 — Development documentation
 
 - Added `CHANGES.md` and updated `PHASES.md` with the four agreed development phases, checks and wait-for-**next** gates. Updated `STATUS.md` to point agents to this sequence.

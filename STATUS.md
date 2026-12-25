@@ -3,6 +3,7 @@
 Update this file after every prompt. Newest entry first.
 
 ## Now
+- The team's update list of 25 December is done (Phase 6 in `GF module 2.md`). Next: a person listens to Ria and tries a real Android phone and controller.
 - GF module Phase 5 is on hold: the team said not to deploy to heuris.live now. `README.md` covers the evening and `CREDITS.md` is current. The live site still serves an older build, so live laptop/phone play checks remain open.
 - The team reports GF module Phase 4 done; the two player results have not yet been supplied for the playtest table.
 - `GF module 2.md` is the phase plan for the Girlfriend module. Phases 1 and 2 are done. Phase 3 audio is generated in both languages; listening and evening play checks remain open.
@@ -36,6 +37,7 @@ Update this file after every prompt. Newest entry first.
 ## Log
 | Time | Who | What changed | Tested |
 |---|---|---|---|
+| 25 Dec | Claude | The team's update list for the evening: see the top entry in `CHANGES.md` | Automated Chrome with real key, mouse and touch events. Getting ready, bouquet and market at 1280x720 and 390x780; flowers to the ending on a simulated controller; both endings; restart, time-out and skip; touch joystick; Module 1 Room start and Run. No page errors except the AI roast, which needs its key. Not tested: real phone, real controller, how the vibration feels, how Ria's voice sounds |
 | 25 Dec | Codex | Recorded the team's request to hold deployment to heuris.live | No deployment or push performed |
 | 25 Dec | Codex | GF module Phase 5: updated README for the evening; checked credits and live site | `npm run build` and voice manifest check passed. heuris.live returned 200 but served an older script; new voice asset returned 404. Live laptop/phone play not possible yet |
 | 25 Dec | Codex | GF module Phase 4 playtest table and baseline audit; no game code changed | `npm run build` passed; real player reports and device check pending |

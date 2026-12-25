@@ -35,7 +35,8 @@ Vite, plain JavaScript modules, three.js 0.188, and @anthropic-ai/sdk on the ser
 - src/phone.js: chat, reply buttons, typed lies, playBeat(beat), roast(ending)
 - src/input.js: keyboard and on-screen buttons
 - src/gamepad.js: controller. Sends the same key events as the keyboard. A task can return free, cursor or slide to change how the controller acts
-- src/haptics.js: buzz(kind), short vibrations on the controller or phone
+- src/glyphs.js: which controller it is (Xbox, PlayStation, Nintendo, Steam…) and what is written on its buttons. tr() swaps Space, R and the arrows for them
+- src/haptics.js: buzz(kind), one short vibration. rumble(0 to 1), a running motor: call it every frame
 - src/audio.js: sfx(name), speak(text), music(name), ambience(level), mute button
 - src/lang.js: all text in both languages. src/controls.js: the picture of the keys for each mission
 - src/lines.js: every spoken line. src/voices.json and src/voices-en.json: made by scripts/voices.mjs, do not edit
@@ -46,7 +47,7 @@ Vite, plain JavaScript modules, three.js 0.188, and @anthropic-ai/sdk on the ser
 - src/props.js: vehicles, street, chai club, bathroom, auto cabin, obstacles, cricket ground
 - src/scenes.js: openClub, chaiNight, wakeUp, logo, toBathroom, busLeaves, autoComes, trafficJam, arrive, cricket, and the pictures behind the phone
 - src/tasks/*.js: brush, room, shoes, road, photo, run
-- src/date.js: Module 2, the evening with Ria: order of play, films, endings. Its tasks: ready, flowers, cobbler, and run (as dash)
+- src/date.js: Module 2, the evening with Ria: order of play, films, endings. Its tasks: ready, flowers, market (as dash) and cobbler
 - src/main.js: game loop, playTask, order of play
 - api/sam.js, api/roast.js, api/health.js: server functions. lib/claude.js: the AI call and limits
 - vite.config.js: serves api/ on localhost

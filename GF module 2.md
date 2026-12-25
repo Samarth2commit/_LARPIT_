@@ -8,6 +8,7 @@ The phase plan for the Girlfriend module. Rules, points and files: Phase 5 in [P
 | 2 | Ria texts during the missions | Done, real phone and controller check pending |
 | 3 | Voices | Audio generated in both languages; listening and evening play check pending |
 | 4 | Real players and fair numbers | Team reports done; results not yet recorded here |
+| 6 | The team's update list of 25 December | Done, real phone, real controller and listening pending |
 | 5 | Go live | On hold: the team said not to deploy to heuris.live now |
 
 ## Phase 1: the whole evening is playable
@@ -81,3 +82,16 @@ Baseline before player feedback: 100 points available, 60 needed for Date Saved;
 On 25 December, heuris.live returned HTTP 200, but its JavaScript did not contain the date module and a new voice clip returned HTTP 404. The team said not to deploy to heuris.live now. The team reports Phase 4 finished; its two player results have not been supplied for the table above.
 
 **Done when:** the live site plays the same as localhost.
+
+## Phase 6: the team's update list of 25 December
+
+- [x] Bug: the bat Sam gives in the honest ending stayed in Lalit's hand during Ria's call. Hands are now emptied at every new place, and he holds a phone
+- [x] Going home in a hurry: the auto ride from the back seat, the hostel door, a slide into the room
+- [x] Getting ready is free roaming, as in the morning: face wash, hair, shirt, iron, perfume
+- [x] Leaving home film after getting ready
+- [x] Bouquet building: six stems and a ribbon
+- [x] The runner is replaced by a market he walks through freely
+- [x] Vibration follows vehicle speed, the iron and the perfume. Longer pulses on phones
+- [x] Controller notice with the brand, and the right button symbols in every prompt
+- [x] Ria: new look, expressions and a close-up at the cafe. Her voice is a lower, slower, softer version of the same recordings (`WARM` in `scripts/voices.mjs`)
+- [ ] Listen to Ria. Feel the vibration on an Android phone and a real controller. iPhones do not allow web vibration

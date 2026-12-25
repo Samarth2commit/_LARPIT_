@@ -60,12 +60,12 @@ Its own phase plan is in [GF module 2.md](<GF module 2.md>).
 | Step | What the player does | Most points |
 |---|---|---|
 | 1. Ria's call | Pick a reply. She says what she wants: navy shirt, sunflowers, no red roses | 10 |
-| 2. Get ready | Search six places for the navy shirt | 10 |
+| 2. Get ready | Run freely around the room: wash the face (5), comb the hair (5), search for the navy shirt (10). Iron and perfume are below | 20 |
 | | Iron 12 creases without standing still | 15 |
 | | Hold and release the perfume in the green | 10 |
-| 3. Bouquet | Choose one of four. Sunflowers are the right answer | 15 |
+| 3. Bouquet | Build it by hand: six stems into the paper, then wind the ribbon. Sunflowers are right, red roses and plastic lose points | 15 |
 | 4. Story for Sam | The wallet is in his other trousers. Get ₹500 without mentioning the date | 10 |
-| 5. The run | Sprint, jump and slide until the sole comes off | 15 |
+| 5. The market | Walk anywhere through the crowd and keep the flowers safe. Space makes people step aside. The sole comes off at the end | 10 |
 | 6. Fix the shoe | Hammer five nails when the needle is in the green | 15 |
 
 **Rules** (all in `DATE` in `src/data.js`)
@@ -76,9 +76,9 @@ Its own phase plan is in [GF module 2.md](<GF module 2.md>).
 - A points badge replaces Sam's suspicion. Ria writes in three missions: no answer in 6 seconds costs 3 points. Sam does not write.
 - Out of time: the mission restarts with the same clock and points, or the player skips it, loses 1 minute and gets no points for it.
 
-**Files.** `src/date.js` (order of play, films, endings), `src/tasks/ready.js`, `flowers.js`, `cobbler.js`, and `run.js`, which is shared with Module 1.
+**Files.** `src/date.js` (order of play, films, endings), `src/tasks/ready.js`, `flowers.js`, `market.js` and `cobbler.js`.
 
-**Test shortcuts.** `?date=1` whole evening, `2` getting ready, `3` flowers, `4` the run, `?date=win` or `?date=lose` for an ending.
+**Test shortcuts.** `?date=1` whole evening, `2` getting ready, `3` flowers, `4` the market, `?date=win` or `?date=lose` for an ending.
 
 **Checked on 25 December, automated player in Chrome**
 
