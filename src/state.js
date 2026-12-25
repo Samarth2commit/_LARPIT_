@@ -19,9 +19,9 @@ export const timeText = () => {
   return m >= 60 ? '11:00' : `10:${m}`;
 };
 function checkLate() { if (G.clock <= 0 && !G.over) { G.over = true; G.running = false; endLate(); } }
-// The date with Ria: points for each part, minus one for each minute after 7:30
-export const lateMin = () => Math.min(DATE.lateMax, Math.max(0, Math.ceil(-G.date.clock / DATE.secPerMin)));
-export const datePoints = () => Math.max(0, Object.values(G.date.pts).reduce((a, b) => a + b, 0) - lateMin());
+// The date with Ria: points for each part, minus one for each minute after 7:30 and DATE.ignore for each message he ignored
+export const lateMin = () => Math.min(DATE.lateMax, Math.max(0, Math.floor(-G.date.clock / DATE.secPerMin)));
+export const datePoints = () => Math.max(0, Object.values(G.date.pts).reduce((a, b) => a + b, 0) - lateMin() - G.date.missed * DATE.ignore);
 export function award(part, n) { G.date.pts[part] = n; float(`+${n} ♥`, n >= DATE.parts[part][1] * .6 ? 'good' : 'warn'); }
 export function tick(dt) { if (G.date) { if (G.running) G.date.clock -= dt; return; } if (G.running) { G.clock -= dt; checkLate(); } }
 

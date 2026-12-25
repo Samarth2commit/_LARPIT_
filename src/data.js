@@ -73,16 +73,17 @@ export const BACKUP = ['Hmm. That sounds made up, but okay.', 'I am writing this
 export const GREET = { master: 'Aa gaya! Respect.', honest: 'Late, but honest. Batting teri.', caught: '"5 MINUTES" aa gaya!', late: 'Match started. Paani la, umpire.' };
 
 // ---------- the evening: a date with Ria ----------
+// ignore: points lost for each message from Ria without an answer. ask in a task: [seconds after the start, her message, his answer, her face]
 // 7:00 to 7:30, one game minute = secPerMin seconds. parts: [name, most points]. Below "need" points the date fails.
 export const DATE = {
-  total: 150, secPerMin: 5, need: 60, lateMax: 15, cobblerMin: 6,
+  total: 150, secPerMin: 5, need: 60, lateMax: 15, cobblerMin: 6, ignore: 3,
   parts: { call: ['Ria\'s call', 10], outfit: ['Finding the shirt', 10], iron: ['Ironing', 15], perfume: ['Perfume', 10], flowers: ['Bouquet', 15], lie: ['Story for Sam', 10], dash: ['The run', 15], shoe: ['Fixing the shoe', 15] },
 };
 export const DATE_TASKS = {
-  ready: { id: 'ready', verb: 'GET READY', hint: 'Find the navy shirt: ← → choose a place · Space search', limit: 80 },
+  ready: { id: 'ready', verb: 'GET READY', hint: 'Find the navy shirt: ← → choose a place · Space search', limit: 80, ask: [9, 'Shirt mil gayi? Navy wali!', 'Haan haan, pehen li!', 'ria'] },
   flowers: { id: 'flowers', verb: 'PICK A BOUQUET', hint: '← → to look · Space to choose', limit: 25 },
-  dash: { id: 'dash', verb: 'RUN TO RIA!', hint: 'Hold → · Space jump · ↓ slide · C camera', limit: 55 },
-  cobbler: { id: 'cobbler', verb: 'FIX THE SOLE', hint: 'Space when the needle is in the green', limit: 35 },
+  dash: { id: 'dash', verb: 'RUN TO RIA!', hint: 'Hold → · Space jump · ↓ slide · C camera', limit: 55, ask: [8, 'Main nikal gayi. Tum kahan ho?', 'Raste mein hoon!', 'riaCalm'] },
+  cobbler: { id: 'cobbler', verb: 'FIX THE SOLE', hint: 'Space when the needle is in the green', limit: 35, ask: [2.5, 'Main cafe mein hoon. Akeli.', 'Bas 5 minutes!', 'riaCross'] },
 };
 export const FLOWERS = [['sunflower', 'Sunflowers', 300, 15], ['lily', 'White lilies', 400, 8], ['rose', 'Red roses', 350, 2], ['plastic', 'Plastic flowers', 60, 0]];     // what she asked for on the phone, and what she did not
 export const RIA_CALL = {

@@ -3,6 +3,7 @@
 Update this file after every prompt. Newest entry first.
 
 ## Now
+- `GF module 2.md` is the phase plan for the Girlfriend module. Its Phases 1 and 2 are done. Phase 3, voices, needs the Sarvam key.
 - Module 2, the Girlfriend module (Phase 5 in `PHASES.md`), is playable from start to end. Its new lines have no voices yet, and no person has played it.
 - Current development sequence: Phases 1–3 are done. Phase 4 joystick code is implemented; live touch and desktop play checks remain open because browser control was unavailable. Details are in `PHASES.md` and `CHANGES.md`.
 - Playable from start to end on localhost, fully in 3D. Open /progress.html for pictures and shortcuts.
@@ -33,6 +34,7 @@ Update this file after every prompt. Newest entry first.
 ## Log
 | Time | Who | What changed | Tested |
 |---|---|---|---|
+| 25 Dec | Claude | GF module Phase 2: Ria texts in three missions, answer or lose 3 points. Late points now match the clock | Automated player in Chrome: answer, tap, ignore, restart, ending card, Sam's pop-up. `npm run build` passed. X on a controller not tried |
 | 25 Dec | Claude | Phase 2 check for Module 2: controller. No code change needed | Simulated controller in headless Chrome, in three parts: Ria's call, all four missions, ending card. No page errors. Sam's money call was not reached with the controller |
 | 25 Dec | Claude | Phase 5: Module 2, the evening with Ria. Fixed: arriving before 7:30, Kabir hidden, points badge under the pause button, cut-off flower label, wrong cab, wrong key guide | Automated player in Chrome with real key and mouse events: both endings, 1280x720 and 390x780, both languages, timeout, retry, skip, pause. Module 1 Brush and Room start, Run finished. `npm run build` passed |
 | 25 Dec | Codex | Phase 4: mobile joystick for Room and Road, action button for Room | Build, syntax and diff checks passed. Browser play check unavailable: browser access host and Windows native pipe did not connect |

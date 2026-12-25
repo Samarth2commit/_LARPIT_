@@ -1,0 +1,67 @@
+# GF module 2: the evening with Ria
+
+The phase plan for the Girlfriend module. Rules, points and files: Phase 5 in [PHASES.md](PHASES.md). Do one phase at a time, and wait for **next** before starting another.
+
+| Phase | Goal | State |
+|---|---|---|
+| 1 | The whole evening is playable | Done |
+| 2 | Ria texts during the missions | Done, real phone and controller check pending |
+| 3 | Voices | Needs the Sarvam key |
+| 4 | Real players and fair numbers | Needs two or more people |
+| 5 | Go live | Needs the team's OK |
+
+## Phase 1: the whole evening is playable
+
+- [x] Films, Ria's call, four missions, Sam's money call, points, two endings
+- [x] Hinglish and English, desktop and phone size, simulated controller
+
+## Phase 2: Ria texts during the missions
+
+After her first call Ria was silent until the cafe. Now she writes three times, and he has to answer while his hands are busy.
+
+| Mission | Ria | Lalit |
+|---|---|---|
+| Get ready | Shirt mil gayi? Navy wali! | Haan haan, pehen li! |
+| The run | Main nikal gayi. Tum kahan ho? | Raste mein hoon! |
+| Fix the shoe | Main cafe mein hoon. Akeli. | Bas 5 minutes! |
+
+- Answer with R, X on a controller, or a tap, within 6 seconds. The game never stops.
+- No answer costs 3 points (`DATE.ignore` in `src/data.js`), shown on the ending card.
+- The bouquet has no message: it is short, and remembering the sunflowers is the test.
+- Finishing a mission before answering costs nothing.
+- Restarting a mission also gives back the points lost in it.
+- Fixed on the way: the ending card took one point too many for being late.
+
+Checked on 25 December with an automated player in Chrome:
+
+- [x] Get ready (390x780) and the run (1280x720): answer with R, answer with a tap, ignore, restart
+- [x] Fix the shoe (390x780): message shown and ignored, both losses on the ending card
+- [x] Sam's pop-up in Module 1: answer and ignore work as before
+- [x] `npm run build` passes, no page errors
+- [ ] Answering with X on a controller, and a tap on a real phone
+
+**Move on when:** answering, ignoring and restarting all work on desktop and phone size, Sam's pop-ups in Module 1 are unchanged, and the user says **next**.
+
+## Phase 3: voices
+
+- [ ] Input: the Sarvam key in `.env` (never in chat or Git), and a voice for Ria, Kabir and the cobbler
+- [ ] Add every new line to `src/lines.js` and the speakers to `scripts/voices.mjs`, then run the script
+- [ ] Listen to every line in both languages
+
+**Move on when:** no line in the evening is silent, and two voices never overlap. Until then the captions carry the story.
+
+## Phase 4: real players and fair numbers
+
+- [ ] Two people play without help, one on a touch phone. Try a real controller
+- [ ] Note their points, arrival time, flowers, and where they got stuck
+- [ ] Tune only `DATE` and `DATE_TASKS` in `src/data.js`
+
+**Move on when:** a careful player usually gets Date Saved, and a careless one usually does not.
+
+## Phase 5: go live
+
+- [ ] The team agrees. Merge `girlfriend-module` into `main` and push
+- [ ] Play the evening once on the live site, on a laptop and a phone
+- [ ] Add the evening to `README.md` and check `CREDITS.md`
+
+**Done when:** the live site plays the same as localhost.

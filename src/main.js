@@ -46,11 +46,11 @@ addEventListener('keydown', e => {
 }, true);
 // A message from Sam slides in during a task. The game never stops: answer it, or Sam gets more suspicious.
 let unspam = () => {};
-function spam() {
-  unspam(); const s = $('spam'), m = G.nextQ || SPAM[Math.floor(Math.random() * SPAM.length)]; G.nextQ = ''; s.hidden = false; sfx('buzz');
-  s.innerHTML = '<img alt=""><p></p><button></button><i style="animation-duration:6s"></i>'; s.querySelector('img').src = faces.angry || ''; setText(s.querySelector('p'), m); setText(s.querySelector('button'), 'Coming bro! (R)'); say(m);
-  const close = () => { stop(); off(); s.hidden = true; unspam = () => {}; }, reply = () => { close(); say('Coming bro!', 'me'); }, off = onPress(c => c === 'KeyR' && reply());
-  const stop = later(6000, () => { close(); suspect(RULES.ignore); float('You ignored Sam', 'warn'); }); s.querySelector('button').onclick = reply; unspam = close;
+function spam(ask) {                                                        // ask: a message from Ria on the evening of the date
+  unspam(); const s = $('spam'), back = ask?.[2] || 'Coming bro!', m = ask?.[1] || G.nextQ || SPAM[Math.floor(Math.random() * SPAM.length)]; G.nextQ = ''; s.hidden = false; sfx('buzz');
+  s.innerHTML = '<img alt=""><p></p><button></button><i style="animation-duration:6s"></i>'; s.querySelector('img').src = faces[ask?.[3] || 'angry'] || ''; setText(s.querySelector('p'), m); if (ask) s.querySelector('button').textContent = tr(back) + ' (R)'; else setText(s.querySelector('button'), 'Coming bro! (R)'); say(m);
+  const close = () => { stop(); off(); s.hidden = true; unspam = () => {}; }, reply = () => { close(); say(back, 'me'); }, off = onPress(c => c === 'KeyR' && reply());
+  const stop = later(6000, () => { close(); if (ask) { G.date.missed++; float('You ignored Ria', 'warn'); return; } suspect(RULES.ignore); float('You ignored Sam', 'warn'); }); s.querySelector('button').onclick = reply; unspam = close;
 }
 // Out of time: the mission starts again, with the clock and Sam's suspicion as they were when it began.
 async function playTask(task, n) {
@@ -65,7 +65,7 @@ async function playTask(task, n) {
 }
 function attempt(task, n, limit) {
   return new Promise(res => {
-    S.rest(); document.activeElement?.blur(); const extras = [.45, ...RULES.extraAt.filter(n => G.sus >= n).map((_, i) => .65 + i * .2)].map(k => k * limit); if (n === 0 || G.quiet > 0) extras.length = 0;
+    S.rest(); document.activeElement?.blur(); const extras = [.45, ...RULES.extraAt.filter(n => G.sus >= n).map((_, i) => .65 + i * .2)].map(k => k * limit); if (n === 0 || G.quiet > 0) extras.length = 0; if (task.ask) extras.push(task.ask[0]);
     let t = limit, inst, finished = false;
     const end = how => {
       if (finished) return; finished = true; active = null; inst?.destroy(); unspam(); $('task').hidden = $('timer').hidden = true; showPad([]); $('taskLayer').replaceChildren(); hurry(0); if (how === 'won') { sfx('good'); buzz('scene'); } res(how);
@@ -77,7 +77,7 @@ function attempt(task, n, limit) {
       if (!ctx.pause) {
         const was = Math.ceil(t); t -= dt; const k = Math.max(0, t / limit), [light, word] = lightFor(k); if (t < 6 && Math.ceil(t) < was) sfx('tick');
         $('timer').dataset.light = light; $('light').textContent = tr(word); $('secs').textContent = Math.max(0, Math.ceil(t)); $('ring').style.strokeDashoffset = 100 - k * 100; hurry(light === 'stop' ? 1 : light === 'slow' ? .4 : 0); setNeed(n, k);
-        if (extras.length && limit - t > extras[0]) { extras.shift(); spam(); } if (t <= 0) return end('late');
+        if (extras.length && limit - t > extras[0]) { extras.shift(); spam(task.ask); } if (t <= 0) return end('late');
       } inst.update(dt);
     }, ctx, inst };
   });

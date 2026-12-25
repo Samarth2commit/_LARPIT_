@@ -51,6 +51,8 @@ Build and source checks passed on 25 December. Browser control was unavailable, 
 
 ### Phase 5: The date with Ria — playable, voices and human playtest pending
 
+Its own phase plan is in [GF module 2.md](<GF module 2.md>).
+
 **Story.** After the match, Lalit and Sam are back at the Chai Club. Ria calls: their date is at 7:30 and he forgot. He has half an hour to get ready, buy flowers and reach the cafe. His sole comes off on the way, so he is always a little late. Whether she is still waiting depends on how well he did everything else.
 
 **How to reach it.** Finish Module 1 with any ending except Late, then choose "That evening… ›".
@@ -71,7 +73,7 @@ Build and source checks passed on 25 December. Browser control was unavailable, 
 - 100 points at most. Lose 1 for each minute after 7:30, 15 at most.
 - 60 or more: **Date Saved**, Ria is still there. Below 60: **Table for Two. Not You.**, Kabir came on time.
 - One game minute is 5 seconds. The cobbler takes 6 minutes, or longer for a fast player, so nobody arrives before 7:31.
-- A points badge replaces Sam's suspicion. There are no pop-up messages from Sam.
+- A points badge replaces Sam's suspicion. Ria writes in three missions: no answer in 6 seconds costs 3 points. Sam does not write.
 - Out of time: the mission restarts with the same clock and points, or the player skips it, loses 1 minute and gets no points for it.
 
 **Files.** `src/date.js` (order of play, films, endings), `src/tasks/ready.js`, `flowers.js`, `cobbler.js`, and `run.js`, which is shared with Module 1.

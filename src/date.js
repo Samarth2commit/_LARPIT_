@@ -70,7 +70,7 @@ async function atCafe(win) {
 // ---------- order of play ----------
 // tools: playTask and card from main.js. from: 1 the whole evening, 2 getting ready, 3 flowers, 4 the run. show: 'win' or 'lose' plays only that ending.
 export async function dateNight({ playTask, card }, from = 1, show = '') {
-  G.date = { clock: DATE.total, pts: {}, flower: '' }; Object.assign(G, { over: false, running: false, sus: 0, cut: 0, quiet: 9, nextQ: '' }); sky.evening = true; ambience(0); $('hud').hidden = $('pause').hidden = false; closePhone();
+  G.date = { clock: DATE.total, pts: {}, flower: '', missed: 0 }; Object.assign(G, { over: false, running: false, sus: 0, cut: 0, quiet: 9, nextQ: '' }); sky.evening = true; ambience(0); $('hud').hidden = $('pause').hidden = false; closePhone();
   if (from > 1 || show) for (const k of Object.keys(DATE.parts).slice(0, { 2: 1, 3: 4, 4: 6 }[from] ?? 8)) G.date.pts[k] = Math.round(DATE.parts[k][1] * (show === 'lose' ? .3 : .7));       // a jump ahead for testing: the parts before it count as average
   if (from > 1 || show) { G.date.flower = 'sunflower'; G.date.clock -= { 2: 25, 3: 80, 4: 105 }[from] ?? 170; }
   const task = async id => { G.running = true; await playTask(DATE_TASKS[id], 0); G.running = false; }, less = (o, part) => award(part, Math.max(0, o.n - o.miss * 3));
@@ -83,7 +83,7 @@ export async function dateNight({ playTask, card }, from = 1, show = '') {
     music('run'); ambience(1); await task('dash'); ambience(0); await toCobbler(); await task('cobbler'); spend(Math.max(DATE.cobblerMin, Math.floor(G.date.clock / DATE.secPerMin) + 2) * RULES.secPerMin, 'at the cobbler');          // nails take time. A fast player waits longer: nobody is there before 7:31, because the story says he is late
   }
   const points = datePoints(), win = points >= DATE.need, late = lateMin(), e = DATE_ENDINGS[win ? 'win' : 'lose'], when = timeText(); music(win ? 'home' : 'chai'); await atCafe(win); G.over = true; $('pause').hidden = true;
-  const rows = Object.entries(DATE.parts).map(([k, [name, max]]) => `<li><span>${tr(name)}</span><b>${G.date.pts[k] || 0}/${max}</b></li>`).join('') + (late ? `<li class="minus"><span>${tr('Late')} (${when})</span><b>−${late}</b></li>` : '');
+  const rows = Object.entries(DATE.parts).map(([k, [name, max]]) => `<li><span>${tr(name)}</span><b>${G.date.pts[k] || 0}/${max}</b></li>`).join('') + (late ? `<li class="minus"><span>${tr('Late')} (${when})</span><b>−${late}</b></li>` : '') + (G.date.missed ? `<li class="minus"><span>${tr('Ignored Ria')}</span><b>−${G.date.missed * DATE.ignore}</b></li>` : '');
   const again = await card(`<h2>${tr(e.title)}</h2><p>${tr(e.text)}</p><ul class="points">${rows}</ul><p class="score">♥ ${points} · ${tr('Ria needed')} ${DATE.need}</p>`, ['Try the date again', 'Play again'], 'end');
   location.href = location.pathname + (again ? '' : '?date=1');
 }

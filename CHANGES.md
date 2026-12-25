@@ -50,3 +50,10 @@ Record each completed change here with its phase, files and actual checks. The c
 
 - No code change. A simulated standard controller played Ria's call, all four missions and the ending card.
 - Not checked: a physical controller, and Sam's money call with the controller (same phone code as Ria's call).
+
+## 25 December 2026 — GF module Phase 2: Ria texts during the missions
+
+- Added `GF module 2.md`, the phase plan for the Girlfriend module.
+- Ria writes during Get ready, the run and Fix the shoe, using Sam's pop-up. No answer in 6 seconds costs 3 points. Changed `data.js`, `main.js`, `state.js`, `date.js`, `controls.js` and `lang.js`.
+- Fixed: being late cost one point more than the minutes shown.
+- Checks and what is still open: `GF module 2.md`.

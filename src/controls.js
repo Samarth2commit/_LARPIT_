@@ -20,7 +20,7 @@ const PAD = { brush: 'Controller: hold and tap A · scrub with the left stick or
 const COMMON = [[[['R', 'KeyR']], 'Answer Sam'], [[['P', 'KeyP']], 'Pause']];
 export function capsFor(id) {
   const row = ([keys, what]) => `<li><span>${keys.map(([k, codes, name]) => `<kbd data-codes="${codes}">${tr(k)}${name ? `<small>${tr(name)}</small>` : ''}</kbd>`).join('')}</span><em>${tr(what)}</em></li>`;
-  const touch = matchMedia('(pointer:coarse)').matches; return `<ul class="caps">${[...(HOW[id] || []), ...(DATE_TASKS[id] ? COMMON.slice(1) : COMMON)].map(row).join('')}</ul>${id ? `<p class="try">${tr(padOn() ? PAD[id] : touch ? 'Use the buttons at the bottom of the screen.' : 'Press the keys to try them.')}</p>` : ''}`;
+  const touch = matchMedia('(pointer:coarse)').matches; return `<ul class="caps">${[...(HOW[id] || []), ...(DATE_TASKS[id]?.ask ? [[[['R', 'KeyR']], 'Answer Ria']] : DATE_TASKS[id] ? [] : COMMON.slice(0, 1)), COMMON[1]].map(row).join('')}</ul>${id ? `<p class="try">${tr(padOn() ? PAD[id] : touch ? 'Use the buttons at the bottom of the screen.' : 'Press the keys to try them.')}</p>` : ''}`;
 }
 // Keys on the card light up when they are pressed. Enter starts the mission.
 export function lightCaps() {
