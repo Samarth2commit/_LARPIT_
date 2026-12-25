@@ -24,7 +24,7 @@ export function identify(id = '') {
 }
 let on = false, family = 'xbox'; const CODE = { Space: 0, Escape: 1, KeyR: 2, KeyC: 3, KeyQ: 4, KeyE: 5, KeyP: 9 };
 export const glyph = i => (FAMILY[family][i] || ['?'])[0];
-export const glyphHtml = i => { const [t, c] = FAMILY[family][i]; return `<kbd class="btn${c ? '' : ' wide'}" ${c ? `style="--b:${c}"` : ''}>${t}</kbd>`; };
+export const glyphHtml = i => { const [t, c] = FAMILY[family][i]; return `<kbd data-codes="${Object.keys(CODE).find(k => CODE[k] === i)}" class="btn${c ? '' : ' wide'}" ${c ? `style="--b:${c}"` : ''}>${t}</kbd>`; };
 export const glyphFor = code => CODE[code];
 // While a controller is used: Space, R, C and the arrows in any sentence become its own buttons
 const STICK = '🕹';

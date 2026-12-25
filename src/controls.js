@@ -22,14 +22,14 @@ export function capsFor(id) {
   if (padShown()) {                                                       // on a controller: its own buttons, in its own colours
     const one = codes => { const c = codes.split(' ')[0]; return glyphFor(c) === undefined ? '' : glyphHtml(glyphFor(c)); }, list = [...(HOW[id] || []), ...(DATE_TASKS[id]?.ask ? [[[['R', 'KeyR']], 'Answer Ria']] : DATE_TASKS[id] ? [] : COMMON.slice(0, 1)), COMMON[1]].filter(([keys]) => !/Mouse|Drag/.test(keys[0][1]));
     const slide = /^(run)$/.test(id);
-    return `<ul class="caps">${list.map(([keys, what]) => `<li><span>${/Arrow/.test(keys[0][1]) ? (slide && /Down/.test(keys[0][1]) ? glyphHtml(1) : '<kbd class="btn wide">🕹</kbd><kbd class="btn wide">✚</kbd>') : keys.map(k => one(k[1])).join('')}</span><em>${tr(what)}</em></li>`).join('')}</ul>${id ? `<p class="try">${padText(tr(PAD[id]))}</p>` : ''}`;
+    return `<ul class="caps">${list.map(([keys, what]) => `<li><span>${/Arrow/.test(keys[0][1]) ? (slide && /Down/.test(keys[0][1]) ? glyphHtml(1) : '🕹✚'.match(/./gu).map(k => `<kbd class="btn wide" data-codes="ArrowUp ArrowDown ArrowLeft ArrowRight">${k}</kbd>`).join('')) : keys.map(k => one(k[1])).join('')}</span><em>${tr(what)}</em></li>`).join('')}</ul>${id ? `<p class="try">${padText(tr(PAD[id]))}</p>` : ''}`;
   }
   const row = ([keys, what]) => `<li><span>${keys.map(([k, codes, name]) => `<kbd data-codes="${codes}">${tr(k)}${name ? `<small>${tr(name)}</small>` : ''}</kbd>`).join('')}</span><em>${tr(what)}</em></li>`;
   const touch = matchMedia('(pointer:coarse)').matches; return `<ul class="caps">${[...(HOW[id] || []), ...(DATE_TASKS[id]?.ask ? [[[['R', 'KeyR']], 'Answer Ria']] : DATE_TASKS[id] ? [] : COMMON.slice(0, 1)), COMMON[1]].map(row).join('')}</ul>${id ? `<p class="try">${tr(touch ? 'Use the buttons at the bottom of the screen.' : 'Press the keys to try them.')}</p>` : ''}`;
 }
 // Keys on the card light up when they are pressed. Enter starts the mission.
 export function lightCaps() {
-  const f = e => { if (e.code === 'Enter' && e.type === 'keydown') { document.querySelector('#card.how > button')?.click(); return; } if (/^(Arrow|Space)/.test(e.code) && e.target.tagName !== 'BUTTON') e.preventDefault(); document.querySelectorAll('#card kbd').forEach(k => k.dataset.codes.split(' ').includes(e.code) && k.classList.toggle('lit', e.type === 'keydown')); };
+  const f = e => { if (e.code === 'Enter' && e.type === 'keydown') { document.querySelector('#card.how > button')?.click(); return; } if (/^(Arrow|Space)/.test(e.code) && e.target.tagName !== 'BUTTON') e.preventDefault(); document.querySelectorAll('#card kbd').forEach(k => (k.dataset.codes || '').split(' ').includes(e.code) && k.classList.toggle('lit', e.type === 'keydown')); };
   for (const n of ['keydown', 'keyup']) addEventListener(n, f); return () => { for (const n of ['keydown', 'keyup']) removeEventListener(n, f); };
 }
 let known = []; try { known = JSON.parse(localStorage.getItem('larpit-seen')) || []; } catch { /* a new player */ }
