@@ -13,8 +13,9 @@ import { startAudio, sfx, music, hurry, ambience, audioTick, dur, preload, freez
 import * as S from './scenes.js';
 import brush from './tasks/brush.js'; import room from './tasks/room.js'; import shoes from './tasks/shoes.js';
 import road from './tasks/road.js'; import photo from './tasks/photo.js'; import run from './tasks/run.js';
+import ready from './tasks/ready.js'; import flowers from './tasks/flowers.js'; import cobbler from './tasks/cobbler.js'; import { dateNight } from './date.js';
 
-const make = { brush, room, shoes, road, photo, run }, $ = id => document.getElementById(id);
+const make = { brush, room, shoes, road, photo, run, ready, flowers, cobbler, dash: run }, $ = id => document.getElementById(id);
 const LATE = Symbol('late'), orLate = p => Promise.race([p, late.then(() => { throw LATE; })]);
 let active = null;
 
@@ -53,13 +54,13 @@ function spam() {
 }
 // Out of time: the mission starts again, with the clock and Sam's suspicion as they were when it began.
 async function playTask(task, n) {
-  const start = { clock: G.clock, sus: G.sus, caught: G.caught, known: G.known, quiet: G.quiet }, limit = task.limit * (1 - G.cut); G.cut = 0;
+  const start = { clock: G.clock, sus: G.sus, caught: G.caught, known: G.known, quiet: G.quiet }, day = G.date && { ...G.date, pts: { ...G.date.pts } }, limit = task.limit * (1 - G.cut); G.cut = 0;
   if (!seen(task.id)) { G.running = false; const off = lightCaps(); await card(`<h2>${tr(task.verb)}</h2>${capsFor(task.id)}`, 'Start', 'how', false); off(); markSeen(task.id); }
   for (;;) {
     G.running = true; let how = await attempt(task, n, limit); if (how === 'won' || G.over) return;
     if (how === 'late') { G.running = false; sfx('lose'); how = await card(`<h2>${tr("Time's up!")}</h2><p>${tr('The mission starts again from the beginning.')}</p>`, ['Try again', 'Skip it, go anyway'], 'fail') ? 'skip' : 'retry'; }
     if (how === 'skip') { G.evidence[task.id] = true; G.running = true; spend(RULES.timeout, 'too slow, go anyway'); return; }
-    Object.assign(G, start, { cut: 0 });
+    Object.assign(G, start, { cut: 0 }); if (day) G.date = { ...day, pts: { ...day.pts } };
   }
 }
 function attempt(task, n, limit) {
@@ -84,9 +85,10 @@ function attempt(task, n, limit) {
 // What is on screen behind the phone while Sam calls, one for each task
 const BEHIND = [S.roomIdle, null, null, null, S.rideIdle, S.pavement], SONG = ['home', 'home', 'home', 'road', 'road', 'run'];
 async function game() {
-  const q = new URLSearchParams(location.search), from = Math.max(0, Math.min(6, +q.get('task') || 1) - 1), show = ENDINGS[q.get('ending')] && q.get('ending');   // ?task=4 or ?ending=honest jump ahead for testing and filming
+  const q = new URLSearchParams(location.search), from = Math.max(0, Math.min(6, +q.get('task') || 1) - 1), show = ENDINGS[q.get('ending')] && q.get('ending'), date = q.get('date');   // ?task=4 or ?ending=honest jump ahead for testing and filming
   S.openClub(); music('chai'); preload(['Kal cricket? 10:30 sharp, ground pe.']);
   await card(langButtons(), '▶ Play', 'start'); $('pause').hidden = false;
+  if (date) return dateNight({ playTask, card }, Math.max(1, Math.min(4, +date || 1)), /win|lose/.test(date) ? date : '');              // ?date=1 to 4, or ?date=win or lose
   if (!q.has('task') && !show) {
     await S.chaiNight(); say('Last night', 'note'); say('Cricket tomorrow. 10:30 sharp.'); say('Pakka! 10:30.', 'me'); say('This morning', 'note'); say('14 missed calls', 'note');
     music(''); await S.wakeUp(); G.claims.push({ at: '10:30', claim: 'said he is already on the way' }); music('home'); await S.logo();
@@ -105,9 +107,10 @@ async function game() {
   } catch (e) { if (e !== LATE) throw e; active?.ctx.abort(); S.rest(); clearPhone(); ending = 'late'; }
   G.running = false; G.over = true; const burn = roast(ending); await S.arrive(ending); if (ending !== 'late') await S.cricket(); openPhone();
   say(ending === 'late' ? 'We started. Bring water.' : 'You are in my team.'); await wait(500); for (const [l, w] of [['From tomorrow, no more larping.', 'me'], ['Tomorrow, 7 AM?', 'sam'], ["I'm already awake.", 'me']]) { say(l, w); await wait(dur(l) * 1000 + 250); } closePhone(); $('pause').hidden = true;
-  const lies = G.claims.length, pj = G.evidence.room && ending !== 'late' ? ' ' + tr('You are also still wearing one pyjama leg.') : '', e = ENDINGS[ending], done = card(`<h2>${tr(e.title)}</h2><p>${tr(e.text)}${pj}</p><div id="roast"></div><p class="score">${ending === 'late' ? tr('Never made it by 11:00') : tr('Reached at') + ' ' + $('clock').textContent} · ${lies} ${tr(lies === 1 ? 'story told' : 'stories told')}</p><small>Music: Kevin MacLeod (incompetech.com), CC BY 4.0 · Voices: Sarvam AI</small>`, ending === 'late' && !show ? ['Restart the last mission', 'Play again'] : ['Play again'], 'end');
+  const lies = G.claims.length, pj = G.evidence.room && ending !== 'late' ? ' ' + tr('You are also still wearing one pyjama leg.') : '', e = ENDINGS[ending], done = card(`<h2>${tr(e.title)}</h2><p>${tr(e.text)}${pj}</p><div id="roast"></div><p class="score">${ending === 'late' ? tr('Never made it by 11:00') : tr('Reached at') + ' ' + $('clock').textContent} · ${lies} ${tr(lies === 1 ? 'story told' : 'stories told')}</p><small>Music: Kevin MacLeod (incompetech.com), CC BY 4.0 · Voices: Sarvam AI</small>`, ending === 'late' && !show ? ['Restart the last mission', 'Play again'] : ending === 'late' ? ['Play again'] : ['That evening… ›', 'Play again'], 'end');
   burn.then(lines => { const r = $('roast'); lines.forEach(l => { const p = document.createElement('p'); p.textContent = `Sam: "${l}"`; r?.append(p); }); });
-  const again = await done; location.href = location.pathname + (ending === 'late' && !show && again === 0 ? '?task=' + (G.task + 1) : '');
+  const again = await done; if (ending !== 'late' && again === 0) return dateNight({ playTask, card });
+  location.href = location.pathname + (ending === 'late' && !show && again === 0 ? '?task=' + (G.task + 1) : '');
 }
 if (import.meta.env.DEV) Object.assign(window, { __G: G, __stats: stats, __lalit: lalit, __win: () => active?.ctx.done(), __active: () => active, __spam: spam });
 takePortraits(); requestAnimationFrame(frame); game();

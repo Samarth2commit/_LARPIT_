@@ -37,3 +37,11 @@ Record each completed change here with its phase, files and actual checks. The c
 - Changed `src/tasks/room.js` and `src/tasks/road.js` to use the joystick mode. Road converts analog input to whole steps. Brush and Run keep their existing touch controls.
 - Checked: `npm run build`, JavaScript syntax checks, and `git diff --check` passed.
 - Not checked: live touch play, runner swipe regression, and desktop visibility. Browser access host and Windows native pipe were unavailable.
+
+## 25 December 2026 — Development Phase 5: Module 2, the Girlfriend module
+
+- Added `src/date.js`, `src/tasks/ready.js`, `flowers.js` and `cobbler.js`: the evening date with Ria, four missions, two phone talks, points and two endings. `run.js` is shared. It starts from the Module 1 ending card or with `?date=1`.
+- Supporting changes in `main.js`, `state.js`, `phone.js`, `people.js`, `props.js`, `scenes.js`, `stage.js`, `data.js`, `lang.js`, `controls.js` and `style.css`.
+- Fixed while testing: a player could arrive at 7:17 and still be told he was late; Lalit stood in front of Kabir; on a phone the points badge was under the pause button and a flower label was cut off; the taxi was a dark sedan; the cobbler was called "Driver"; the key guide listed "Answer Sam".
+- Checked: see Phase 5 in `PHASES.md`.
+- Not checked: a real person, a touch phone, a controller, Firefox and Safari. New lines have captions but no voices.

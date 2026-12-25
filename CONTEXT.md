@@ -46,6 +46,7 @@ Vite, plain JavaScript modules, three.js 0.188, and @anthropic-ai/sdk on the ser
 - src/props.js: vehicles, street, chai club, bathroom, auto cabin, obstacles, cricket ground
 - src/scenes.js: openClub, chaiNight, wakeUp, logo, toBathroom, busLeaves, autoComes, trafficJam, arrive, cricket, and the pictures behind the phone
 - src/tasks/*.js: brush, room, shoes, road, photo, run
+- src/date.js: Module 2, the evening with Ria: order of play, films, endings. Its tasks: ready, flowers, cobbler, and run (as dash)
 - src/main.js: game loop, playTask, order of play
 - api/sam.js, api/roast.js, api/health.js: server functions. lib/claude.js: the AI call and limits
 - vite.config.js: serves api/ on localhost
@@ -58,7 +59,7 @@ Vite, plain JavaScript modules, three.js 0.188, and @anthropic-ai/sdk on the ser
 - Build still scenery inside still(() => {...}). Mark anything that moves with live(group()).
 - Lalit is controlled only by lalit.play(name, speed), lalit.face(mood), lalit.root.position and lalit.root.rotation. He is 1.75 units tall, feet at y = 0, facing +Z.
 - The code decides time and suspicion, never the AI.
-- Add ?task=1 to ?task=6, or ?ending=master, honest, caught or late, to jump ahead.
+- Add ?task=1 to ?task=6, or ?ending=master, honest, caught or late, to jump ahead. Module 2: ?date=1 to ?date=4, win or lose. G.date is null in Module 1 and holds the clock and points in Module 2.
 
 ## Rules for the AI assistant
 1. Read the files you will change before editing. Make the smallest change that works.

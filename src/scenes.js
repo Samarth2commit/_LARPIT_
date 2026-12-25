@@ -13,15 +13,16 @@ import { tr, setText } from './lang.js';
 const cap = document.getElementById('caption'), stage = document.getElementById('stage'), skip = document.getElementById('skip'), layer = document.getElementById('taskLayer');
 export let sceneUpdate = null;
 export const rest = () => (sceneUpdate = null);
+export const idle = f => (sceneUpdate = f);
 const clamp = n => Math.max(0, Math.min(1, n)), mixN = (a, b, k) => a + (b - a) * k;
 const part = (t, a, b) => clamp((t - a) / (b - a));                                    // 0 to 1 between two moments
 const ease = k => k * k * (3 - 2 * k), out = k => 1 - (1 - k) ** 3, back = k => 1 + 2.7 * (k - 1) ** 3 + 1.7 * (k - 1) ** 2;
-const wide = () => (camera.aspect < 1 ? 1.45 : 1);                                       // step back on phones
-const NAMES = { lalit: 'Lalit', sam: 'Sam', driver: 'Driver', mate: 'Roommate' };
-function caption(text, who) { cap.replaceChildren(); if (who) { const b = document.createElement('b'); b.className = who; b.textContent = NAMES[who] + ': '; cap.append(b); } const s = document.createElement('span'); setText(s, text); cap.append(s); cap.hidden = !text; }
+export const wide = () => (camera.aspect < 1 ? 1.45 : 1);                                       // step back on phones
+const NAMES = { lalit: 'Lalit', sam: 'Sam', driver: 'Driver', mochi: 'Mochi', mate: 'Roommate', ria: 'Ria', kabir: 'Kabir' };
+export function caption(text, who) { cap.replaceChildren(); if (who) { const b = document.createElement('b'); b.className = who; b.textContent = NAMES[who] + ': '; cap.append(b); } const s = document.createElement('span'); setText(s, text); cap.append(s); cap.hidden = !text; }
 function line(who, text, rig) { caption(text, who); speak(text); (who === 'lalit' && !rig ? lalit : rig)?.talk(dur(text)); }
 // Spoken lines one after another. a and b = when each line starts and ends, so pictures can follow the voices.
-function convo(from, lines, gap = .22) { let t = from; const L = lines.map(([who, text, rig]) => { const l = { who, text, rig, a: t, b: t + dur(text) }; t = l.b + gap; return l; }); preload(L.map(l => l.text)); return { L, end: t, tick(t, once) { L.forEach((l, i) => once('say' + i + l.text, l.a, () => line(l.who, l.text, l.rig))); }, now: t => L.filter(l => t >= l.a - .12).pop() }; }
+export function convo(from, lines, gap = .22) { let t = from; const L = lines.map(([who, text, rig]) => { const l = { who, text, rig, a: t, b: t + dur(text) }; t = l.b + gap; return l; }); preload(L.map(l => l.text)); return { L, end: t, tick(t, once) { L.forEach((l, i) => once('say' + i + l.text, l.a, () => line(l.who, l.text, l.rig))); }, now: t => L.filter(l => t >= l.a - .12).pop() }; }
 
 export function play(sec, text, fn) {
   caption(text); stage.classList.add('film'); buzz('scene'); let t = 0; const done = new Set();

@@ -71,3 +71,33 @@ export const BACKUP = ['Hmm. That sounds made up, but okay.', 'I am writing this
 
 // What Sam says when Lalit reaches the ground.
 export const GREET = { master: 'Aa gaya! Respect.', honest: 'Late, but honest. Batting teri.', caught: '"5 MINUTES" aa gaya!', late: 'Match started. Paani la, umpire.' };
+
+// ---------- the evening: a date with Ria ----------
+// 7:00 to 7:30, one game minute = secPerMin seconds. parts: [name, most points]. Below "need" points the date fails.
+export const DATE = {
+  total: 150, secPerMin: 5, need: 60, lateMax: 15, cobblerMin: 6,
+  parts: { call: ['Ria\'s call', 10], outfit: ['Finding the shirt', 10], iron: ['Ironing', 15], perfume: ['Perfume', 10], flowers: ['Bouquet', 15], lie: ['Story for Sam', 10], dash: ['The run', 15], shoe: ['Fixing the shoe', 15] },
+};
+export const DATE_TASKS = {
+  ready: { id: 'ready', verb: 'GET READY', hint: 'Find the navy shirt: ← → choose a place · Space search', limit: 80 },
+  flowers: { id: 'flowers', verb: 'PICK A BOUQUET', hint: '← → to look · Space to choose', limit: 25 },
+  dash: { id: 'dash', verb: 'RUN TO RIA!', hint: 'Hold → · Space jump · ↓ slide · C camera', limit: 55 },
+  cobbler: { id: 'cobbler', verb: 'FIX THE SOLE', hint: 'Space when the needle is in the green', limit: 35 },
+};
+export const FLOWERS = [['sunflower', 'Sunflowers', 300, 15], ['lily', 'White lilies', 400, 8], ['rose', 'Red roses', 350, 2], ['plastic', 'Plastic flowers', 60, 0]];     // what she asked for on the phone, and what she did not
+export const RIA_CALL = {
+  lines: [['sam', 'Kahan ho?'], ['note', 'You say nothing'], ['sam', 'Hello? Aadhe ghante mein date hai. 7:30, yaad hai na?'], ['sam', 'Woh navy shirt pehenna. Aur red roses mat lana, mujhe sunflowers pasand hain.'], ['sam', 'Toh… ready ho?']],
+  replies: [
+    { k: 'p', n: 10, t: 'Haan, ready hoon! 7:30 pe milte hain.', a: 'Perfect. Late mat hona!' },
+    { k: 'r', n: 5, t: 'Bas 5 minutes mein pahunchta hoon.', a: '5 minutes? Date toh 7:30 pe hai. Bhool gaye the na?' },
+    { k: 'c', t: 'Date? Kaunsi date?', a: 'KYA?! Phir se bolo.' } ] };
+export const MONEY_CALL = {
+  lines: [['me', 'Bhai, ₹500 bhej de. Urgent hai.'], ['sam', 'Kis liye? Abhi toh saath mein chai pi thi.']],
+  replies: [
+    { k: 'p', n: 10, t: 'Hostel ka mess bill. Aaj last date hai.', a: 'Achha. Bhej diya ₹500. Kal wapas!' },
+    { k: 'r', n: 5, t: 'Hostel ka fan toot gaya. Fine bharna hai.', a: 'Fan? Tune toda? …Theek hai, bhej diya.' },
+    { k: 'c', t: 'Hostel ke liye… phool lene hain.', a: 'PHOOL? Hostel ke liye? Sach bol.' } ] };
+export const DATE_ENDINGS = {
+  win: { title: 'Date Saved', text: 'Late, sweaty, one shoe full of nails. She laughed anyway. "Next time, 7:30 means 7:30."' },
+  lose: { title: 'Table for Two. Not You.', text: 'Ria waited. Then Kabir came, on time. You can keep the flowers.' },
+};

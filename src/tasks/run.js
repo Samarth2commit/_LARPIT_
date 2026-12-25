@@ -1,9 +1,9 @@
 // Task 6. Out of the jam and along the footpath to the ground.
 import { box, cyl, ball, ring, lookO, shiftable, camera, glow, still, sign, followSun, newWorld, puff, shake, group, live, bake } from '../stage.js';
-import { building, tree, clouds, vehicle, lamp, dog, glass } from '../props.js';
+import { building, tree, clouds, vehicle, lamp, dog, glass, bouquet } from '../props.js';
 import { lalit, extra, LOOKS } from '../people.js';
 import { onPress, showPad, isHeld } from '../input.js';
-import { G } from '../state.js';
+import { G, award } from '../state.js';
 import { sfx, speak, dur } from '../audio.js';
 import { buzz } from '../haptics.js';
 export const LEN = 255;
@@ -36,12 +36,13 @@ export function street() {
   return jam;
 }
 export default function (ctx) {
-  const jam = street(); shiftable(true, true, .8);
+  const jam = street(), date = ctx.task.id === 'dash', goal = date ? 150 : LEN; shiftable(true, true, .8); if (date) lalit.wear('date'); let broke = 0;                 // date: the evening run to Ria, with flowers. It ends when the sole comes off
+  const gift = date ? bouquet(G.date.flower || 'sunflower', lalit.rig.J.hl) : null; if (gift) gift.scale.setScalar(.8);
   const obs = COURSE.map((k, i) => { const o = { ...OBS[k], k, x: 15 + i * 13.6 + (i % 3) * 1.4, hit: false }; o.g = live(group()); o.f(o.g); bake(o.g); return o; });
   const cups = [32, 74, 118, 160, 204, 236].map((x, i) => { const g = live(group()); g.scale.setScalar(3.2); glass(g); ring(.17, .012, glow(0xffd257), 0, 0, .07, g); g.position.set(x, i % 2 ? 1.75 : 1, 0); return { g, x, y: i % 2 ? 1.75 : 1 }; });
   const looks = Object.values(LOOKS).slice(1, 6); for (let i = 0; i < 18; i++) extra(looks[i % looks.length], 8 + i * 13, -1.9, i % 2 ? .6 : -.5, ['phone', 'wave', 'idle', 'point', 'cheer'][i % 5]);
-  let x = 0, y = 0, vy = 0, e = 100, tired = 0, trip = 0, duck = 0, v = 0, lace = !!G.evidence.shoes, t = 0, step = 0, cam = 0, chase = 0, wantChase = 0, near = false, jumpAt = -9;
-  const L = ctx.layer; L.innerHTML = '<div class="gauge">Energy <div class="meter"><i style="transition:none"></i></div></div><div class="track"><b></b><span>🏏</span></div>'; const bar = L.querySelector('i'), dot = L.querySelector('b');
+  let x = 0, y = 0, vy = 0, e = 100, tired = 0, trip = 0, duck = 0, v = 0, lace = !date && !!G.evidence.shoes, t = 0, step = 0, cam = 0, chase = 0, wantChase = 0, near = false, jumpAt = -9;
+  const L = ctx.layer; L.innerHTML = `<div class="gauge">Energy <div class="meter"><i style="transition:none"></i></div></div><div class="track"><b></b><span>${date ? '💐' : '🏏'}</span></div>`; const bar = L.querySelector('i'), dot = L.querySelector('b');
   showPad([['Jump', 'Space'], ['Slide', 'ArrowDown'], ['Sprint →', 'ArrowRight']]);
   const jump = () => { vy = 6.4; duck = 0; jumpAt = -9; lalit.play('jump'); sfx('jump'); buzz('jump'); puff(x, .1, 0, { n: 5 }); };
   const off = onPress(c => {
@@ -56,6 +57,7 @@ export default function (ctx) {
     get peek() { const o = obs.find(o => !o.hit && o.x > x + .3); return { x, y, e, tired, next: o && o.x - x, high: o?.high, hits: obs.filter(o => o.hit).length }; },      // for the automatic test
     update(dt) {
       t += dt; {
+        if (broke) trip = 1;
         const sprint = isHeld('ArrowRight', 'KeyD') && tired <= 0 && trip <= 0; if (isHeld('ArrowDown', 'KeyS') && duck > 0 && y === 0) duck = Math.max(duck, .12);
         if (sprint) e -= 21 * dt; else e = Math.min(100, e + 17 * dt); if (e <= 0 && tired <= 0) { tired = 1.6; ctx.float('Out of breath!', 'warn'); sfx('pant'); speak('Saans… lene do!'); } tired -= dt; trip -= dt; duck -= dt;
         v = trip > 0 ? .8 : tired > 0 ? 2 : sprint ? 7.8 : 4.4; x += v * dt;
@@ -67,13 +69,14 @@ export default function (ctx) {
         }
         for (const c of cups) if (!c.got) { c.g.rotation.y += dt * 3; c.g.position.y = c.y + Math.sin(t * 4 + c.x) * .08; if (Math.abs(c.x - x) < .6 && Math.abs(c.y - (y + 1)) < .85) { c.got = true; c.g.visible = false; e = Math.min(100, e + 40); tired = 0; sfx('sip'); sfx('pick'); buzz('pick'); ctx.float('Chai! Energy up', 'good'); puff(c.x, c.y, 0, { c: 0xffd257, n: 10, size: .07 }); } }
         if (y === 0 && trip <= 0) { lalit.play(duck > 0 ? 'slide' : tired > 0 ? 'tired' : 'run', sprint ? 1.25 : .9); lalit.face(tired > 0 ? 'sad' : sprint ? 'cross' : 'calm'); if ((step += v * dt) > 1.7) { step = 0; if (duck <= 0) sfx('step'); if (sprint || duck > 0) puff(x - .3, .08, 0, { n: 2, size: .09, speed: .6 }); } }
-        if (!near && x > LEN - 24) { near = true; speak('Bas, pahunch gaya!'); lalit.talk(1); }
+        if (!near && !date && x > LEN - 24) { near = true; speak('Bas, pahunch gaya!'); lalit.talk(1); }
       }
       for (const o of obs) if (o.hit && !o.splash && !o.high && o.g.rotation.z > -1.3) o.g.rotation.z -= dt * 6;
       jam.forEach((j, i) => (j.g.position.y = -.03 + Math.abs(Math.sin(t * 17 + i)) * .012));
-      bar.style.width = Math.max(0, e) + '%'; bar.style.background = e < 25 ? '#ff5a47' : e < 50 ? '#ffc23d' : '#3fc47c'; dot.style.left = Math.min(100, x / LEN * 100) + '%';
+      bar.style.width = Math.max(0, e) + '%'; bar.style.background = e < 25 ? '#ff5a47' : e < 50 ? '#ffc23d' : '#3fc47c'; dot.style.left = Math.min(100, x / goal * 100) + '%';
       lalit.root.position.set(x, y, 0); followSun(x); cam += ((v > 6 ? 1 : 0) - cam) * Math.min(1, dt * 3); chase += (wantChase - chase) * Math.min(1, dt * 4); const w = e < 30 ? Math.sin(t * 7.7) * .1 : 0, far = camera.aspect < 1 ? 9 : 5.3, m = (a, b) => a + (b - a) * chase;
-      lookO(m(x + 2.9 + cam * .8, x - 5.2 - cam * .5), m(2.3, 3.3) + w, m(far + cam * .8, 1.3), m(x + 2 + cam * .6, x + 4), m(1.5, 1.35) + w, 0); if (x >= LEN) ctx.done();
-    }, destroy() { off(); shiftable(false); },
+      lookO(m(x + 2.9 + cam * .8, x - 5.2 - cam * .5), m(2.3, 3.3) + w, m(far + cam * .8, 1.3), m(x + 2 + cam * .6, x + 4), m(1.5, 1.35) + w, 0); if (x >= goal && !date) ctx.done();
+      if (date && x >= goal && !broke) { broke = .01; award('dash', Math.max(3, 15 - 2 * obs.filter(o => o.hit).length)); stumble('Your sole came off!', 'Arre! Sole nikal gaya!'); const s = live(group()); box(.17, .04, .34, 0x3a2418, 0, .02, 0, s); s.position.set(x - .4, .05, .5); s.rotation.y = 1.2; } else if (broke && (broke += dt) > 1.3) ctx.done();
+    }, destroy() { gift?.removeFromParent(); off(); shiftable(false); },
   };
 }

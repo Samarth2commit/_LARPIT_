@@ -53,9 +53,9 @@ async function judge(reply, beat) {
 }
 
 // The phone rings until the player answers
-function ringing(video) {
+function ringing(video, name = 'Sam', img) {
   return new Promise(res => {
-    const c = $('call'); c.className = video ? 'video' : ''; c.innerHTML = `<div><h3>Sam</h3><p>${tr(video ? 'Video call' : 'Calling')}…</p></div><img alt=""><button>${video ? '📹' : '📞'} ${tr('Answer')}</button>`; c.querySelector('img').src = faces[G.sus >= 40 ? 'angry' : 'cross'] || '';
+    const c = $('call'); c.className = video ? 'video' : ''; c.innerHTML = `<div><h3>${name}</h3><p>${tr(video ? 'Video call' : 'Calling')}…</p></div><img alt=""><button>${video ? '📹' : '📞'} ${tr('Answer')}</button>`; c.querySelector('img').src = img || faces[G.sus >= 40 ? 'angry' : 'cross'] || '';
     c.hidden = false; sfx('ring'); const again = setInterval(() => sfx('ring'), 1500), stop = () => { clearInterval(again); c.hidden = true; res(); }; c.querySelector('button').onclick = stop; answer = stop;
   });
 }
@@ -96,4 +96,17 @@ export function clearPhone() { answer(); replies.replaceChildren(); closePhone()
 export async function roast(ending) {
   if (!G.claims.length) return [];
   try { const r = await fetch('/api/roast', { method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(5000), body: JSON.stringify({ claims: G.claims.slice(-12), ending, lang: getLang() }) }); if (!r.ok) return []; const j = await r.json(); return Array.isArray(j.lines) ? j.lines.slice(0, 2) : []; } catch { return []; }
+}
+
+// A talk with someone on the phone in the evening story. lines: [who, text]. Returns the reply that worked, with the number of bad ones before it.
+export async function chatWith({ name, face, call, lines, replies: list }) {
+  const line = async (t, who) => { say(t, who); await wait(dur(t) * 1000 + 250); }; let opts = shuffle(list), miss = 0;
+  $('phoneName').textContent = name; $('phoneFace').src = face; chat.replaceChildren(); replies.replaceChildren(); G.running = false; openPhone(true);
+  if (call) await ringing(false, name, face); else await wait(500);
+  for (const [who, t] of lines) await line(t, who);
+  for (;;) {
+    G.running = true; const o = await choose(opts, false); G.running = false; await line(o.t, 'me'); await line(o.a, 'sam');
+    if (o.k !== 'c') { sfx(o.k === 'p' ? 'good' : 'pop'); await wait(300); closePhone(); await wait(380); return { ...o, miss }; }
+    sfx('bad'); miss++; opts = opts.filter(x => x !== o);
+  }
 }

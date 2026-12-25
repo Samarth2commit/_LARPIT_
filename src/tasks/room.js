@@ -10,7 +10,7 @@ import { buzz } from '../haptics.js';
 import { later } from '../state.js';
 import { tr, setText } from '../lang.js';
 // x, z = where he stands. fx, fz = what he looks at. open = how the place moves, k goes from 0 to 1
-const SPOTS = [
+export const SPOTS = [
   { n: 'Bed', x: -3.5, z: -2.05, fx: -3.6, fz: -3.4, y: .9, open: (P, k) => { P.blanket.position.y = .72 + k * .75; P.blanket.rotation.x = -k * .7; P.pillow.rotation.z = k * .6; } },
   { n: 'Desk drawer', x: .85, z: -2.75, fx: .85, fz: -3.6, y: .8, open: (P, k) => (P.drawer.position.z = -3.62 + k * .42) },
   { n: 'Laundry', x: -4.3, z: -.75, fx: -5.27, fz: -.75, y: .95, open: (P, k, t) => { P.clothes.position.y = .8 + k * (.35 + Math.abs(Math.sin(t * 9)) * .25); P.clothes.rotation.y = k * t * 4; } },

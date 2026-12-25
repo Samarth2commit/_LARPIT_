@@ -21,6 +21,7 @@ export function person({ skin = 0xb97a50, shirt = 0x2463b0, trim = 0xffd257, pan
   if (cap) { dome(.295, cap, 0, .28, 0, head, .45); const b = cyl(.17, .17, .025, cap, 0, .34, .24, head); b.scale.z = 1.15; b.rotation.x = .12; }
   else if (style === 'messy') [[0, .52, .1, .5], [-.12, .5, .09, .9], [.13, .5, .06, -.5], [-.07, .53, -.05, .3], [.08, .53, -.08, -.6], [0, .49, -.17, .2], [-.18, .45, -.05, 1.2], [.19, .44, -.03, -1.1]].forEach(([x, y, z, r]) => cyl(.004, .075, .17, hair, x, y, z, head, 7).rotation.set(z > 0 ? .7 : -.4, 0, r));
   else if (style === 'bun') ball(.13, hair, 0, .5, -.16, head);
+  else if (style === 'long') { ball(.25, hair, 0, .16, -.11, head, 1.08, 1.35, .72); for (const x of [-.235, .235]) pill(.055, .24, hair, x, .12, -.02, head); }
   else dome(.29, hair, 0, .29, .02, head, .4).rotation.x = -.1;
   const eyes = [-.095, .095].map(x => { const e = live(group(head)); e.position.set(x, .26, .228); ball(.036, 0x14100e, 0, 0, 0, e, 1, 1.4, .5); ball(.011, glow(0xffffff), .012, .02, .017, e).castShadow = false; return e; });
   const brows = [-1, 1].map(s => { const b = live(group(head)); b.position.set(s * .098, .36, .213); box(.1, .024, .03, hair, 0, 0, 0, b); return b; });
@@ -111,15 +112,16 @@ export const LOOKS = {
   mate: { shirt: 0x8b4fa8, skin: 0xc68a5e, pants: 0xb9ad98, style: 'neat', trim: 0xffffff },
   a: { shirt: 0xe5a52a, skin: 0x8a5637, style: 'neat', trim: 0xffffff }, b: { shirt: 0x2c8a55, skin: 0xc68a5e, trim: 0xffffff },
   c: { shirt: 0xe26d8f, skin: 0xb0754c, style: 'bun', trim: 0xffffff }, d: { shirt: 0x3fa7b5, skin: 0xa56a44, cap: 0x23443a, trim: 0xffffff },
+  ria: { shirt: 0xf2c230, trim: 0xffffff, skin: 0xc68a5e, pants: 0x3a4a7a, hair: 0x2a1710, style: 'long', shoe: 0xe26d8f }, kabir: { shirt: 0x2c8a55, trim: 0x1f6b3f, skin: 0xb97a50, pants: 0x20262e, style: 'neat', shoe: 0x5a3a22 },
   driver: { shirt: 0xb8935a, skin: 0x8a5637, style: 'neat', trim: 0xa07c48, pants: 0x6b5638 },
 };
 export function updatePeople(dt) { lalit.update(dt); folk.forEach(p => p.update(dt)); }
 
 // ---------- Lalit ----------
-const kit = person({ num: '5' }, null), night = person({ shirt: 0x9ed0c4, trim: 0xffffff, pants: 0x7fb3c9, shoe: 0xb97a50 }, null), root = new THREE.Group(); root.add(kit.root, night.root); scene.add(root); night.root.visible = false; let custom = false;
+const kit = person({ num: '5' }, null), night = person({ shirt: 0x9ed0c4, trim: 0xffffff, pants: 0x7fb3c9, shoe: 0xb97a50 }, null), smart = person({ shirt: 0x1b3358, trim: 0xe5d9c0, pants: 0x6b5a48, shoe: 0x5a3322, style: 'neat' }, null), rigs = { kit, pyjama: night, date: smart }, root = new THREE.Group(); root.add(kit.root, night.root, smart.root); scene.add(root); night.root.visible = smart.root.visible = false; let custom = false;
 export const lalit = {
   root, rig: kit, clip: 'idle', mixer: null, actions: {}, current: null,
-  wear(name) { const m = this.rig.mood; this.rig = name === 'pyjama' ? night : kit; kit.root.visible = !custom && this.rig === kit; night.root.visible = !custom && this.rig === night; this.rig.fresh = true; this.rig.clip = ''; this.rig.face(m); this.rig.play(this.clip); },
+  wear(name) { const m = this.rig.mood; this.rig = rigs[name] || kit; for (const q of Object.values(rigs)) q.root.visible = !custom && this.rig === q; this.rig.fresh = true; this.rig.clip = ''; this.rig.face(m); this.rig.play(this.clip); },
   face(m) { this.rig.face(m); }, talk(s) { this.rig.talk(s); },
   play(name, speed = 1) {
     this.rig.play(name, speed); const same = this.clip === name; this.clip = name; if (!this.mixer) return;
@@ -131,7 +133,7 @@ export const lalit = {
   },
   update(dt) { this.rig.update(dt); this.mixer?.update(dt); },
 };
-onNewWorld(() => { folk.length = 0; root.position.set(0, 0, 0); root.rotation.set(0, 0, 0, 'XYZ'); root.scale.set(1, 1, 1); root.visible = true; for (const r of [kit, night]) { r.fresh = true; r.reach = null; r.talkFor = 0; } lalit.play('idle'); lalit.face('happy'); });
+onNewWorld(() => { folk.length = 0; root.position.set(0, 0, 0); root.rotation.set(0, 0, 0, 'XYZ'); root.scale.set(1, 1, 1); root.visible = true; for (const r of [kit, night, smart]) { r.fresh = true; r.reach = null; r.talkFor = 0; } lalit.play('idle'); lalit.face('happy'); });
 
 // Optional: put your own character at public/models/lalit.glb and it replaces the built-in one.
 (async () => {
@@ -142,7 +144,7 @@ onNewWorld(() => { folk.length = 0; root.position.set(0, 0, 0); root.rotation.se
     console.info('lalit.glb clips:', animations.map(a => a.name));
     const b = new THREE.Box3().setFromObject(m), k = 1.75 / (b.max.y - b.min.y); m.scale.multiplyScalar(k); m.position.y -= b.min.y * k;
     m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
-    custom = true; kit.root.visible = night.root.visible = false; root.add(m);
+    custom = true; kit.root.visible = night.root.visible = smart.root.visible = false; root.add(m);
     if (animations.length) { lalit.mixer = new THREE.AnimationMixer(m); animations.forEach(a => (lalit.actions[a.name.toLowerCase()] = lalit.mixer.clipAction(a))); }
     const c = lalit.clip; lalit.clip = ''; lalit.play(c);
   } catch (e) { console.warn('Could not load lalit.glb, keeping the built-in Lalit', e); }
@@ -157,5 +159,6 @@ export function takePortraits() {
   for (const [name, mood, skin] of [['happy', 'happy', 0x9c6040], ['doubt', 'cross', 0x9c6040], ['cross', 'angry', 0xa8543a], ['angry', 'shout', 0xbd3f2c]]) {
     const p = person({ ...LOOKS.sam, skin }, null).face(mood); p.update(0); s.add(p.root); r.render(s, cam); faces[name] = r.domElement.toDataURL(); s.remove(p.root);
   }
+  for (const [name, mood] of [['ria', 'happy'], ['riaCalm', 'calm'], ['riaCross', 'cross']]) { const p = person(LOOKS.ria, null).face(mood); p.update(0); s.add(p.root); r.render(s, cam); faces[name] = r.domElement.toDataURL(); s.remove(p.root); }
   r.dispose(); r.forceContextLoss();
 }

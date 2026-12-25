@@ -104,7 +104,8 @@ function skyTexture(top, low) {
   l.addColorStop(0, top); l.addColorStop(.62, low); l.addColorStop(1, low); g.fillStyle = l; g.fillRect(0, 0, 4, 256);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; skies.set(k, t); return t;
 }
-export function newWorld({ top = '#5bb8ea', low = '#fdeccb', fog = true, night = false } = {}) {
+export const sky = { evening: false };                                       // evening: every place without its own sky gets a sunset
+export function newWorld({ top = sky.evening ? '#3b2f6b' : '#5bb8ea', low = sky.evening ? '#f2a06a' : '#fdeccb', fog = true, night = sky.evening } = {}) {
   scene.remove(world); world.traverse(o => { o.geometry?.dispose(); o.material?.map?.dispose(); });
   bits.length = 0; [...camera.children].forEach(c => c.removeFromParent());
   world = cur = new THREE.Group(); scene.add(world);

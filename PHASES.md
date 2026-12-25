@@ -2,7 +2,14 @@
 
 ## Current development sequence (agreed 25 December 2026)
 
-These four phases are the current work plan. The historical hackathon checklist below remains for project background. Work on one phase at a time, keep diffs minimal, run `npm run build` and check the changed gameplay, record results in `CHANGES.md` and `STATUS.md`, then wait for the user to say **next** before starting the following phase. Do not push, deploy or publish without a request.
+The game now has two modules. Phases 1 to 4 finish Module 1. Phase 5 is Module 2.
+
+| Module | Story | Phases | State |
+|---|---|---|---|
+| 1. Cricket morning | Lalit is late for cricket and lies to Sam | 1 to 4 | Playable, device checks open |
+| 2. The Girlfriend module | The same evening, Lalit forgot his date with Ria | 5 | Playable, voices and human playtest open |
+
+These phases are the current work plan. The historical hackathon checklist below remains for project background. Work on one phase at a time, keep diffs minimal, run `npm run build` and check the changed gameplay, record results in `CHANGES.md` and `STATUS.md`, then wait for the user to say **next** before starting the following phase. Do not push, deploy or publish without a request.
 
 ### Phase 1: Fix jersey / clothing order bug — done
 
@@ -37,6 +44,52 @@ These four phases are the current work plan. The historical hackathon checklist 
 Build and source checks passed on 25 December. Browser control was unavailable, so touch phone and desktop play checks remain open.
 
 **Done when:** Mobile navigation works without page scrolling or desktop control changes, and the build passes.
+
+## Module 2: the Girlfriend module
+
+### Phase 5: The date with Ria — playable, voices and human playtest pending
+
+**Story.** After the match, Lalit and Sam are back at the Chai Club. Ria calls: their date is at 7:30 and he forgot. He has half an hour to get ready, buy flowers and reach the cafe. His sole comes off on the way, so he is always a little late. Whether she is still waiting depends on how well he did everything else.
+
+**How to reach it.** Finish Module 1 with any ending except Late, then choose "That evening… ›".
+
+| Step | What the player does | Most points |
+|---|---|---|
+| 1. Ria's call | Pick a reply. She says what she wants: navy shirt, sunflowers, no red roses | 10 |
+| 2. Get ready | Search six places for the navy shirt | 10 |
+| | Iron 12 creases without standing still | 15 |
+| | Hold and release the perfume in the green | 10 |
+| 3. Bouquet | Choose one of four. Sunflowers are the right answer | 15 |
+| 4. Story for Sam | The wallet is in his other trousers. Get ₹500 without mentioning the date | 10 |
+| 5. The run | Sprint, jump and slide until the sole comes off | 15 |
+| 6. Fix the shoe | Hammer five nails when the needle is in the green | 15 |
+
+**Rules** (all in `DATE` in `src/data.js`)
+
+- 100 points at most. Lose 1 for each minute after 7:30, 15 at most.
+- 60 or more: **Date Saved**, Ria is still there. Below 60: **Table for Two. Not You.**, Kabir came on time.
+- One game minute is 5 seconds. The cobbler takes 6 minutes, or longer for a fast player, so nobody arrives before 7:31.
+- A points badge replaces Sam's suspicion. There are no pop-up messages from Sam.
+- Out of time: the mission restarts with the same clock and points, or the player skips it, loses 1 minute and gets no points for it.
+
+**Files.** `src/date.js` (order of play, films, endings), `src/tasks/ready.js`, `flowers.js`, `cobbler.js`, and `run.js`, which is shared with Module 1.
+
+**Test shortcuts.** `?date=1` whole evening, `2` getting ready, `3` flowers, `4` the run, `?date=win` or `?date=lose` for an ending.
+
+**Checked on 25 December, automated player in Chrome**
+
+- [x] Whole evening, good player on 1280x720 in Hinglish, and bad player on 390x780 in English: both endings
+- [x] Time runs out, try again, skip, pause, "Try the date again"
+- [x] Module 1 leads into the evening, and its Run task still works
+- [x] `npm run build` passes, no page errors
+
+**Still open**
+
+- [ ] Voices for the new lines. They are silent now, with captions. Needs the Sarvam key, a woman's voice for Ria, a voice for Kabir, and the lines added to `src/lines.js`
+- [ ] A real person plays it. Is 60 points fair? Did they remember the sunflowers?
+- [ ] A real touch phone and a real controller
+
+**Move on when:** Two people finish the evening without help, at least one of them sees each ending, and the user says **next**.
 
 ## Historical hackathon phases
 
