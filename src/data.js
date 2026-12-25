@@ -81,11 +81,12 @@ export const DATE = {
 };
 export const DATE_TASKS = {
   ready: { id: 'ready', verb: 'GET READY', hint: 'Move: arrows or click · Space: use what is near', limit: 140, ask: [14, 'Shirt mil gayi? Navy wali!', 'Haan haan, pehen li!', 'ria'] },
-  flowers: { id: 'flowers', verb: 'PICK A BOUQUET', hint: '← → to look · Space to choose', limit: 25 },
-  dash: { id: 'dash', verb: 'RUN TO RIA!', hint: 'Hold → · Space jump · ↓ slide · C camera', limit: 55, ask: [8, 'Main nikal gayi. Tum kahan ho?', 'Raste mein hoon!', 'riaCalm'] },
+  flowers: { id: 'flowers', verb: 'BUILD A BOUQUET', hint: 'Drag flowers to the paper, or ← → and Space', limit: 50 },
+  dash: { id: 'dash', verb: 'THROUGH THE MARKET', hint: 'Weave through the crowd · Space: "Side please!"', limit: 55, ask: [7, 'Main nikal gayi. Tum kahan ho?', 'Raste mein hoon!', 'riaCalm'] },
   cobbler: { id: 'cobbler', verb: 'FIX THE SOLE', hint: 'Space when the needle is in the green', limit: 35, ask: [2.5, 'Main cafe mein hoon. Akeli.', 'Bas 5 minutes!', 'riaCross'] },
 };
-export const FLOWERS = [['sunflower', 'Sunflowers', 300, 15], ['lily', 'White lilies', 400, 8], ['rose', 'Red roses', 350, 2], ['plastic', 'Plastic flowers', 60, 0]];     // what she asked for on the phone, and what she did not
+// Building the bouquet: six stems. like = points for each stem, up to most of them. She said on the phone what she loves and what she does not want.
+export const FLOWERS = [['rose', 'Red roses', { like: -3 }], ['lily', 'White lilies', { like: 2, most: 2 }], ['sunflower', 'Sunflowers', { like: 3, most: 3 }], ['leaf', 'Green leaves', { like: 2, most: 2 }], ['plastic', 'Plastic flowers', { like: -2 }]];
 export const RIA_CALL = {
   lines: [['sam', 'Kahan ho?'], ['note', 'You say nothing'], ['sam', 'Hello? Aadhe ghante mein date hai. 7:30, yaad hai na?'], ['sam', 'Woh navy shirt pehenna. Aur red roses mat lana, mujhe sunflowers pasand hain.'], ['sam', 'Toh… ready ho?']],
   replies: [

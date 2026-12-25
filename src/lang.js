@@ -100,3 +100,9 @@ Object.assign(HI, {
   'Run around, move the iron': 'Room mein bhaago, iron chalao', 'Use what is near, hold to scoop and spray': 'Paas wali cheez use karo, paani aur perfume ke liye dabaye rakho', 'Soap and comb: follow the arrows': 'Sabun aur comb: arrows ke saath', 'Controller: left stick or D-pad to move, soap, comb and iron · A to use, scoop and spray': 'Controller: left stick ya D-pad se chalo, sabun, comb aur iron · A se use, paani aur spray', 'Face wash': 'Muh dhona', 'Hair': 'Baal', 'The market': 'Bazaar',
 });
 Object.assign(HI, { 'This controller is not supported by your browser': 'Yeh controller browser support nahi karta' });
+// the bouquet and the market
+Object.assign(HI, {
+  'BUILD A BOUQUET': 'BOUQUET BANAO', 'Drag flowers to the paper, or ← → and Space': 'Phool paper tak drag karo, ya ← → aur Space', 'Green leaves': 'Hari pattiyan', 'Flowers': 'Phool', 'Ribbon': 'Ribbon', 'Add': 'Daalo', 'Undo': 'Hatao', 'Wind the ribbon: left, right, left, right': 'Ribbon lapeto: left, right, left, right', 'Choose a bucket, then wind the ribbon': 'Balti chuno, phir ribbon lapeto', 'Add this flower': 'Yeh phool daalo', 'Take the last one out': 'Aakhri phool hatao', 'Drag a flower to the paper': 'Phool ko paper tak drag karo',
+  'Controller: left stick or D-pad to choose · A to add · left and right for the ribbon': 'Controller: left stick ya D-pad se chuno · A se daalo · ribbon ke liye left aur right',
+  'THROUGH THE MARKET': 'BAZAAR SE NIKLO', 'Weave through the crowd · Space: "Side please!"': 'Bheed se bach ke niklo · Space: "Side please!"', 'Side please!': 'Side please!', 'Walk anywhere, keep the flowers safe': 'Kahin bhi chalo, phool bachao', 'Shout: people step aside': 'Chillao: log side honge', 'Controller: left stick to walk · A to shout': 'Controller: left stick se chalo · A se chillao', 'Bumped a cart!': 'Thele se takraye!', 'CAFE 7:30 AHEAD': 'CAFE 7:30 AAGE',
+});

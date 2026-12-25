@@ -13,9 +13,9 @@ import { startAudio, sfx, music, hurry, ambience, audioTick, dur, preload, freez
 import * as S from './scenes.js';
 import brush from './tasks/brush.js'; import room from './tasks/room.js'; import shoes from './tasks/shoes.js';
 import road from './tasks/road.js'; import photo from './tasks/photo.js'; import run from './tasks/run.js';
-import ready from './tasks/ready.js'; import flowers from './tasks/flowers.js'; import cobbler from './tasks/cobbler.js'; import { dateNight } from './date.js';
+import ready from './tasks/ready.js'; import flowers from './tasks/flowers.js'; import cobbler from './tasks/cobbler.js'; import market from './tasks/market.js'; import { dateNight } from './date.js';
 
-const make = { brush, room, shoes, road, photo, run, ready, flowers, cobbler, dash: run }, $ = id => document.getElementById(id);
+const make = { brush, room, shoes, road, photo, run, ready, flowers, cobbler, dash: market }, $ = id => document.getElementById(id);
 const LATE = Symbol('late'), orLate = p => Promise.race([p, late.then(() => { throw LATE; })]);
 let active = null;
 
