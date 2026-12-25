@@ -17,7 +17,7 @@ export default function (ctx) {
   extra(LOOKS.c, -1.1, -6.3, .3, 'phone'); extra(LOOKS.a, 1.2, -6.4, -.4); extra(LOOKS.d, 6.4, -7.7); extra(LOOKS.b, 5.3, -5.9, 2.4);
   const lanes = [[1, 4.6, ['scooter', 'auto'], 5.6], [2, 6, ['hatch', 'auto'], 6.4], [4, -5.4, ['auto', 'bus'], 8], [5, -7.2, ['sedan', 'scooter'], 6.8], [7, 6.8, ['roadster', 'auto'], 6.4], [8, 8, ['hatch', 'bus'], 9]];
   const cars = lanes.flatMap(([row, v, kinds, gap]) => [0, 1, 2, 3, 4, 5].map(i => { const m = vehicle(kinds[i % 2], undefined, kinds[i % 2] === 'hatch' && i > 1 ? 0xf2a23a : undefined); m.row = row; m.v = v; m.x = i * gap - 20 + row * 1.7; m.span = gap * 6; if (v < 0) m.g.rotation.y = Math.PI; m.g.position.z = Z(row); return m; }));
-  showPad([['←', 'ArrowLeft'], ['↑', 'ArrowUp'], ['↓', 'ArrowDown'], ['→', 'ArrowRight']]);
+  showPad([['←', 'ArrowLeft'], ['↑', 'ArrowUp'], ['↓', 'ArrowDown'], ['→', 'ArrowRight']], true);
   const go = () => { from = [lalit.root.position.x, lalit.root.position.z]; to = [pos.x, Z(pos.row)]; hop = 0; lalit.play('run', 1.3); };
   const move = (mx, my) => {
     if (ctx.blocked || stun > 0) return; if (hop < .75) { next = [mx, my]; return; }                       // a key pressed during a step is remembered, not lost
@@ -34,7 +34,7 @@ export default function (ctx) {
       moo.head.rotation.set(0, Math.sin(t * .9) * .5, Math.sin(t * 5) * .06);
       if (hop < 1) { hop = Math.min(1, hop + dt * 6.5); lalit.root.position.set(from[0] + (to[0] - from[0]) * hop, .08 + Math.sin(hop * Math.PI) * .25, from[1] + (to[1] - from[1]) * hop); if (hop === 1) { lalit.play(stun > 0 ? 'fall' : 'idle'); if (pos.row === END) return ctx.done(); } }
       if (stun > 0) { stun -= dt; lalit.root.rotation.y += dt * 9; if (stun <= 0) { lalit.play('idle'); lalit.face('cross'); } } else lalit.root.rotation.y = dir;
-      if (stun <= 0 && hop >= .75) { if (next) { const n = next; next = null; move(...n); } else if (wait <= 0) { const [ax, ay] = axis(); if (ay) move(0, ay); else if (ax) move(ax, 0); } }       // holding a key keeps him walking
+      if (stun <= 0 && hop >= .75) { if (next) { const n = next; next = null; move(...n); } else if (wait <= 0) { const [ax, ay] = axis(); if (Math.abs(ay) > .35) move(0, Math.sign(ay)); else if (Math.abs(ax) > .35) move(Math.sign(ax), 0); } }       // holding a key keeps him walking
       for (const m of movers) { m.x += m.v * m.s * dt; if (m.x > m.b) m.s = -1; if (m.x < m.a) m.s = 1; m.g.position.set(m.x, .1 + (m.dog ? Math.abs(Math.sin(t * 11)) * .06 : 0), Z(m.row)); m.g.rotation.y = m.dog ? (m.s > 0 ? 0 : Math.PI) : m.s * Math.PI / 2; if (stun <= 0 && pos.row === m.row && hop > .6 && Math.abs(m.x - pos.x) < .5) { sfx(m.dog ? 'trip' : 'pop'); bark('Side, side, side!'); pos.x = Math.max(-7.2, Math.min(7.2, pos.x + (m.x > pos.x ? -1 : 1) * STEP)); if (solid.some(o => o.row === pos.row && Math.abs(o.x - pos.x) < o.w)) pos.x = m.x; bump(false, m.dog ? 'Woof! Bumped a dog' : 'Bumped someone'); } }
       for (const m of cars) {
         const d = m.v * dt; m.x += d; m.roll(Math.abs(d)); const h = m.span / 2; if (m.x > h) m.x -= m.span; if (m.x < -h) m.x += m.span; m.g.position.x = m.x; m.g.position.y = Math.abs(Math.sin(t * 9 + m.x)) * .02;

@@ -31,4 +31,9 @@ Record each completed change here with its phase, files and actual checks. The c
 - Checked: `npm run build`; every scene replayed with a simulated controller and the calls counted (room: 3 pickups and 1 jersey; run: 17 jumps and slides, one strong pulse per hit). Missing, rejecting and throwing APIs gave no console errors.
 - Not checked: how it feels on a real phone or controller.
 
-Phase 4 has not started. Wait for the user to say **next** before each one.
+## 25 December 2026 — Development Phase 4: mobile virtual joystick
+
+- Changed `src/input.js` and `src/style.css`: Room and Road can opt into a Pointer Events joystick. It appears on coarse-pointer viewports up to 760px wide, with `touch-action: none`; Room also has a right-side Search/Take button. The existing arrow buttons remain the desktop fallback.
+- Changed `src/tasks/room.js` and `src/tasks/road.js` to use the joystick mode. Road converts analog input to whole steps. Brush and Run keep their existing touch controls.
+- Checked: `npm run build`, JavaScript syntax checks, and `git diff --check` passed.
+- Not checked: live touch play, runner swipe regression, and desktop visibility. Browser access host and Windows native pipe were unavailable.

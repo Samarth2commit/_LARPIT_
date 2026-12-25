@@ -28,11 +28,13 @@ These four phases are the current work plan. The historical hackathon checklist 
 
 **Move on when:** The triggers work where supported, unsupported devices stay error-free, the build passes, and the user says **next**.
 
-### Phase 4: Add mobile virtual joystick — pending
+### Phase 4: Add mobile virtual joystick — implemented, device check pending
 
 - Show a bottom-left Pointer Events joystick only for touch/mobile navigation scenes; use `touch-action: none`. Replace the mobile arrow buttons there, while keeping desktop controls.
 - Add a bottom-right grab/action button where needed. Keep the runner's existing swipe controls where they fit better.
 - Check navigation and action on a touch phone, runner swipes, and desktop keyboard/mouse. Confirm the joystick does not appear on desktop or laptops.
+
+Build and source checks passed on 25 December. Browser control was unavailable, so touch phone and desktop play checks remain open.
 
 **Done when:** Mobile navigation works without page scrolling or desktop control changes, and the build passes.
 
