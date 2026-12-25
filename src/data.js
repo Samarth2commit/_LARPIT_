@@ -77,13 +77,14 @@ export const GREET = { master: 'Aa gaya! Respect.', honest: 'Late, but honest. B
 // 7:00 to 7:30, one game minute = secPerMin seconds. parts: [name, most points]. Below "need" points the date fails.
 export const DATE = {
   total: 240, secPerMin: 8, need: 60, lateMax: 15, cobblerMin: 6, ignore: 3,
-  parts: { call: ['Ria\'s call', 10], wash: ['Face wash', 5], hair: ['Hair', 5], outfit: ['Finding the shirt', 10], iron: ['Ironing', 10], perfume: ['Perfume', 10], flowers: ['Bouquet', 15], lie: ['Story for Sam', 10], dash: ['The market', 10], shoe: ['Fixing the shoe', 15] },
+  parts: { call: ['Ria\'s call', 10], wash: ['Face wash', 5], hair: ['Hair', 5], outfit: ['Finding the shirt', 5], iron: ['Ironing', 10], perfume: ['Perfume', 10], flowers: ['Bouquet', 15], lie: ['Story for Sam', 10], dash: ['The market', 10], shoe: ['Fixing the shoe', 10], find: ['Finding Ria', 10] },
 };
 export const DATE_TASKS = {
   ready: { id: 'ready', verb: 'GET READY', hint: 'Move: arrows or click · Space: use what is near', limit: 140, ask: [14, 'Shirt mil gayi? Navy wali!', 'Haan haan, pehen li!', 'ria'] },
   flowers: { id: 'flowers', verb: 'BUILD A BOUQUET', hint: 'Drag flowers to the paper, or ← → and Space', limit: 50 },
   dash: { id: 'dash', verb: 'THROUGH THE MARKET', hint: 'Weave through the crowd · Space: "Side please!"', limit: 55, ask: [7, 'Main nikal gayi. Tum kahan ho?', 'Raste mein hoon!', 'riaCalm'] },
   cobbler: { id: 'cobbler', verb: 'FIX THE SOLE', hint: 'Space when the needle is in the green', limit: 35, ask: [2.5, 'Main cafe mein hoon. Akeli.', 'Bas 5 minutes!', 'riaCross'] },
+  find: { id: 'find', verb: 'FIND RIA', hint: 'Move: arrows or click · Space: ask at a table · Drag: look around', limit: 95 },
 };
 // Building the bouquet: six stems. like = points for each stem, up to most of them. She said on the phone what she loves and what she does not want.
 export const FLOWERS = [['rose', 'Red roses', { like: -3 }], ['lily', 'White lilies', { like: 2, most: 2 }], ['sunflower', 'Sunflowers', { like: 3, most: 3 }], ['leaf', 'Green leaves', { like: 2, most: 2 }], ['plastic', 'Plastic flowers', { like: -2 }]];
@@ -102,4 +103,5 @@ export const MONEY_CALL = {
 export const DATE_ENDINGS = {
   win: { title: 'Date Saved', text: 'Late, sweaty, one shoe full of nails. She laughed anyway. "Next time, 7:30 means 7:30."' },
   lose: { title: 'Table for Two. Not You.', text: 'Ria waited. Then Kabir came, on time. You can keep the flowers.' },
+  slap: { title: 'Empty Bouquet. Full Slap.', text: 'Six flowers left the stall. None of them reached Ria. Her hand reached you.' },
 };

@@ -13,9 +13,9 @@ import { startAudio, sfx, music, hurry, ambience, audioTick, dur, preload, freez
 import * as S from './scenes.js';
 import brush from './tasks/brush.js'; import room from './tasks/room.js'; import shoes from './tasks/shoes.js';
 import road from './tasks/road.js'; import photo from './tasks/photo.js'; import run from './tasks/run.js';
-import ready from './tasks/ready.js'; import flowers from './tasks/flowers.js'; import cobbler from './tasks/cobbler.js'; import market from './tasks/market.js'; import { dateNight } from './date.js';
+import ready from './tasks/ready.js'; import flowers from './tasks/flowers.js'; import cobbler from './tasks/cobbler.js'; import market from './tasks/market.js'; import find from './tasks/find.js'; import { dateNight } from './date.js';
 
-const make = { brush, room, shoes, road, photo, run, ready, flowers, cobbler, dash: market }, $ = id => document.getElementById(id);
+const make = { brush, room, shoes, road, photo, run, ready, flowers, cobbler, dash: market, find }, $ = id => document.getElementById(id);
 const LATE = Symbol('late'), orLate = p => Promise.race([p, late.then(() => { throw LATE; })]);
 let active = null;
 
@@ -89,7 +89,7 @@ async function game() {
   const q = new URLSearchParams(location.search), from = Math.max(0, Math.min(6, +q.get('task') || 1) - 1), show = ENDINGS[q.get('ending')] && q.get('ending'), date = q.get('date');   // ?task=4 or ?ending=honest jump ahead for testing and filming
   S.openClub(); music('chai'); preload(['Kal cricket? 10:30 sharp, ground pe.']);
   await card(langButtons(), '▶ Play', 'start'); $('pause').hidden = false;
-  if (date) return dateNight({ playTask, card }, Math.max(1, Math.min(4, +date || 1)), /win|lose/.test(date) ? date : '');              // ?date=1 to 4, or ?date=win or lose
+  if (date) return dateNight({ playTask, card }, Math.max(1, Math.min(5, +date || 1)), /win|lose|slap/.test(date) ? date : '');              // ?date=1 to 5, or ?date=win, lose or slap
   if (!q.has('task') && !show) {
     await S.chaiNight(); say('Last night', 'note'); say('Cricket tomorrow. 10:30 sharp.'); say('Pakka! 10:30.', 'me'); say('This morning', 'note'); say('14 missed calls', 'note');
     music(''); await S.wakeUp(); G.claims.push({ at: '10:30', claim: 'said he is already on the way' }); music('home'); await S.logo();

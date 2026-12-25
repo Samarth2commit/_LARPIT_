@@ -101,14 +101,44 @@ On 25 December, heuris.live returned HTTP 200, but its JavaScript did not contai
 | Phase | Goal | State |
 |---|---|---|
 | 7 | Every object can be used from every side | Done |
-| 8 | Stronger vibration, PlayStation too, in all of Module 1, and on every phone call | Next |
-| 9 | Ria: new face, expressions and voice | Open |
-| 10 | Flowers fall off one by one in the market. Empty bouquet: a slap | Open |
-| 11 | A real cafe, closed on all sides, with a proper name | Open |
-| 12 | Find Ria: check the tables one by one | Open |
+| 8 | Stronger vibration, PlayStation too, in all of Module 1, and on every phone call | Done, needs a real controller and phone |
+| 9 | Ria: new face, expressions and voice | Done, needs a listener |
+| 10 | Flowers fall off one by one in the market. Empty bouquet: a slap | Done |
+| 11 | A real cafe, closed on all sides, with a proper name | Done |
+| 12 | Find Ria: check the tables one by one | Done, new lines need recording |
 
 ## Phase 7: use objects from every side
 
 - [x] `src/reach.js` measures the distance to the edge of a thing, not to one fixed spot. Between two things, the one he looks at wins
 - [x] Used in the morning room, in getting ready, and later in the cafe
 - [x] Checked in Chrome: 27 places around 10 objects in both rooms, and click-to-walk from behind
+
+## Phase 8: vibration
+
+- [x] Stronger pulses, with extra strength for PlayStation controllers. If a controller has no motors, the phone vibrates instead
+- [x] Every call rings in the hand, every message gives a short buzz, and all of Module 1 vibrates
+- [ ] Feel it on a real PlayStation controller and a real Android phone. iPhones do not allow web vibration
+
+## Phase 9: Ria
+
+- [x] New face with real eyelids, winks and new moods, waves in her hair, evening dress (`src/glam.js`). An original character, not a copy of a real person
+- [x] Breathier voice, made from the existing recordings
+- [ ] Someone listens to it
+
+## Phase 10: falling flowers and the slap
+
+- [x] Each bump in the market drops one flower, and it stays on the street. The bouquet he carries shows what is left until the end of the evening
+- [x] No flower left: he gives her empty paper and gets slapped, whatever the points say. Third ending, `?date=slap`
+
+## Phase 11: The Late Latte
+
+- [x] "Cafe 7:30" is now The Late Latte. Street front, then a closed room: counter, menu board, cakes, bookshelf, stage with a guitar player, 13 tables, a waiter who walks around (`src/cafe.js`)
+- [x] All three endings play at the table where Ria sits
+
+## Phase 12: Find Ria
+
+- [x] Ria sits at a random table and everyone hides behind a menu. Walk to a table and ask: Ria, or not Ria (`src/tasks/find.js`, `?date=5`)
+- [x] 12 other women with their own look and answer. The barista tells which part of the cafe she is in. Cakes, books and the guitar player also react
+- [x] 10 points, 2 less for each wrong table after the first. Finding the shirt is now 5 and the shoe 10, so the total is still 100
+- [x] The evening clock stops inside the cafe
+- [ ] Record the 20 new lines. They are captions only until `SARVAM_API_KEY` is in `.env`: `node --env-file=.env scripts/voices.mjs`

@@ -115,12 +115,12 @@ function skyTexture(top, low) {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; skies.set(k, t); return t;
 }
 export const sky = { evening: false };                                       // evening: every place without its own sky gets a sunset
-export function newWorld({ top = sky.evening ? '#3b2f6b' : '#5bb8ea', low = sky.evening ? '#f2a06a' : '#fdeccb', fog = true, night = sky.evening } = {}) {
+export function newWorld({ top = sky.evening ? '#3b2f6b' : '#5bb8ea', low = sky.evening ? '#f2a06a' : '#fdeccb', fog = true, night = sky.evening, warm = false } = {}) {
   scene.remove(world); world.traverse(o => { o.geometry?.dispose(); o.material?.map?.dispose(); });
   bits.length = 0; [...camera.children].forEach(c => c.removeFromParent());
   world = cur = new THREE.Group(); scene.add(world);
   scene.background = skyTexture(top, low); scene.fog = fog ? new THREE.Fog(low, 38, 120) : null;
-  hemi.intensity = night ? 1.5 : 1.7; hemi.color.set(night ? 0xa9b8ff : 0xeaf6ff); sun.intensity = night ? 1.3 : 2.5; sun.color.set(night ? 0x9fb8ff : 0xffeccb);
+  hemi.intensity = night ? 1.5 : 1.7; hemi.color.set(night ? 0xa9b8ff : 0xeaf6ff); sun.intensity = night ? 1.3 : 2.5; sun.color.set(night ? 0x9fb8ff : 0xffeccb); if (warm) { hemi.intensity = 1.75; hemi.color.set(0xfff0dc); sun.intensity = 1.6; sun.color.set(0xffe6c6); }      // lamps in a room at night
   followSun(0); resets.forEach(f => f()); return world;
 }
 export function followSun(x, z = 0) { sun.position.set(x + 7, 15, z + 10); sun.target.position.set(x, 0, z); }

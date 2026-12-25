@@ -12,11 +12,12 @@ const HOW = {
   ready: [[ALL, 'Run around, move the iron'], [SPACE, 'Use what is near, hold to scoop and spray'], [LR, 'Soap and comb: follow the arrows'], [[['Mouse drag', 'Drag']], 'Turn the camera']],
   flowers: [[LR, 'Choose a bucket, then wind the ribbon'], [SPACE, 'Add this flower'], [[['↓', 'ArrowDown KeyS', 'Down']], 'Take the last one out'], [[['Mouse drag', 'Drag']], 'Drag a flower to the paper']],
   dash: [[ALL, 'Walk anywhere, keep the flowers safe'], [SPACE, 'Shout: people step aside']],
+  find: [[ALL, 'Walk around the cafe'], [SPACE, 'Ask at a table. The barista has a clue'], [[['Mouse drag', 'Drag']], 'Turn the camera']],
   cobbler: [[SPACE, 'Hammer, when the needle is in the green']],
   run: [[[LR[1]], 'Hold to sprint'], [SPACE, 'Jump over low things'], [[['↓', 'ArrowDown KeyS', 'Down']], 'Slide under high things'], [[['C', 'KeyC']], 'Change the camera']],
 };
 // The same mission on a controller
-const PAD = { brush: 'Controller: hold and tap A · scrub with the left stick or D-pad', room: 'Controller: left stick or D-pad to move · A to search · LB and RB turn the camera', shoes: 'Controller: left stick moves the pointer · hold A to rub · A for the holes', road: 'Controller: left stick or D-pad, one step each', photo: 'Controller: left stick or D-pad to aim · A to send', ready: 'Controller: left stick or D-pad to move, soap, comb and iron · A to use, scoop and spray', flowers: 'Controller: left stick or D-pad to choose · A to add · left and right for the ribbon', dash: 'Controller: left stick to walk · A to shout', cobbler: 'Controller: A to hammer', run: 'Controller: hold right to sprint · A to jump · B to slide · Y for the camera' };
+const PAD = { brush: 'Controller: hold and tap A · scrub with the left stick or D-pad', room: 'Controller: left stick or D-pad to move · A to search · LB and RB turn the camera', shoes: 'Controller: left stick moves the pointer · hold A to rub · A for the holes', road: 'Controller: left stick or D-pad, one step each', photo: 'Controller: left stick or D-pad to aim · A to send', ready: 'Controller: left stick or D-pad to move, soap, comb and iron · A to use, scoop and spray', flowers: 'Controller: left stick or D-pad to choose · A to add · left and right for the ribbon', dash: 'Controller: left stick to walk · A to shout', cobbler: 'Controller: A to hammer', find: 'Controller: left stick to walk · A to ask · LB and RB turn the camera', run: 'Controller: hold right to sprint · A to jump · B to slide · Y for the camera' };
 const COMMON = [[[['R', 'KeyR']], 'Answer Sam'], [[['P', 'KeyP']], 'Pause']];
 export function capsFor(id) {
   if (padShown()) {                                                       // on a controller: its own buttons, in its own colours

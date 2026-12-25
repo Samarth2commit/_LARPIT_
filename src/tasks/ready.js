@@ -44,7 +44,7 @@ function room(ctx, st, start) {
   };
   const reveal = s => {
     st.seen.add(s.i);
-    if (s.i === st.prize) { D.add('shirt'); held3 = shirt(NAVY, '', lalit.rig.J.hr); held3.rotation.x = Math.PI; lalit.play('show'); lalit.face('happy'); face = view.yaw; sfx('pick'); buzz('equip'); speak('Mil gayi! Par itni crumpled?'); lalit.talk(1.2); found.children[2].className = 'on'; puff(r.position.x, 2, r.position.z, { c: 0xffd257, n: 14, size: .07, up: 2, speed: 2 }); award('outfit', Math.max(4, 10 - st.wrong)); busy = 1.2; }
+    if (s.i === st.prize) { D.add('shirt'); held3 = shirt(NAVY, '', lalit.rig.J.hr); held3.rotation.x = Math.PI; lalit.play('show'); lalit.face('happy'); face = view.yaw; sfx('pick'); buzz('equip'); speak('Mil gayi! Par itni crumpled?'); lalit.talk(1.2); found.children[2].className = 'on'; puff(r.position.x, 2, r.position.z, { c: 0xffd257, n: 14, size: .07, up: 2, speed: 2 }); award('outfit', Math.max(2, 5 - st.wrong)); busy = 1.2; }
     else { st.wrong++; const line = s.say || 'Yahan kuch nahi hai.'; speak(line); if (s.n !== 'Roommate') lalit.talk(dur(line)); lalit.play('idle'); lalit.face('sad'); sfx('bad'); busy = .3; puff(s.fx, 1, s.fz, { n: 7, size: .1 }); if (s.n === 'Roommate') ctx.float('Shhh! He is asleep', 'warn'); }
   };
   const off = onPress(c => { if (c === 'Space' && busy <= 0) { const s = near(); if (s) use(s); } });

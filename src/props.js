@@ -184,7 +184,7 @@ export function cabin() {
   const m = sign('₹60', .24, .13, '#14181d', .71, 1.12, .5, g, '#ff6a4d'); m.rotation.y = -Math.PI / 2; return g;
 }
 
-// ---------- the evening: flowers and the cafe ----------
+// ---------- the evening: flowers. The cafe is in cafe.js ----------
 // One stem, head up, standing at y = 0
 const BLOOM = {
   sunflower(g) { for (let i = 0; i < 11; i++) { const a = i / 11 * Math.PI * 2; ball(.052, i % 2 ? 0xffc81e : 0xffb400, Math.cos(a) * .1, .5 + Math.sin(a) * .1, .02, g, 1, 1, .45); } ball(.075, 0x4a2c14, 0, .5, .03, g, 1, 1, .6); },
@@ -206,12 +206,4 @@ export function flowerStall(x, z) {
     for (let i = 0; i < 9; i++) { const c = [0xc0281c, 0xffc81e, 0xffffff, 0xe26d8f][i % 4]; cyl(.17, .12, .4, 0x8d979e, x - 1.6 + i * .4, .2, z + .95, undefined, 10); for (let k = 0; k < 5; k++) ball(.08, c, x - 1.6 + i * .4 + Math.cos(k * 1.3) * .1, .5 + (k % 2) * .06, z + .95 + Math.sin(k * 1.3) * .1); }
     for (let i = 0; i < 10; i++) ball(.05, glow(i % 2 ? 0xffd257 : 0xffa94d), x - 1.8 + i * .4, 2.38, z + .95);
   }); sign('PHOOL WALA', 2.6, .48, '#7d2447', x, 3, z + .4, undefined, '#ffe27a');
-}
-export function cafe() {
-  newWorld({ top: '#1f1b45', low: '#e0775a', night: true });
-  still(() => {
-    box(60, .1, 40, 0x6f5f66, 0, -.05, 0); for (let i = -9; i < 10; i++) for (let k = -5; k < 6; k++) if ((i + k) % 2) box(1, .012, 1, 0x7d6c72, i, .003, k); [[-13, 0x5a4a7c], [-6.6, 0x7a4a5e], [6.6, 0x4a5a80], [13, 0x7a5a5a]].forEach(([x, c], i) => building(x, -9, 6, 5.4 + (i % 2) * 1.2, 4, c, { name: ['MUSIC', 'BAKERY', 'BOOKS', 'GIFTS'][i], awning: 0x3fa7b5 })); building(0, -9, 6.6, 6, 4, 0x8a5a4a, { name: 'CAFE 7:30', board: '#d8402f', awning: 0xd8402f }); for (const x of [-9, 9]) tree(x, -4.5, 1);
-    for (const x of [-5, 5]) cyl(.06, .09, 4, 0x33283c, x, 2, -2.2, undefined, 8); for (let i = 0; i < 25; i++) { const k = i / 24; ball(.07, glow(i % 2 ? 0xffd257 : 0xff9ab0), -5 + k * 10, 3.9 - Math.sin(k * Math.PI) * .7, -2.2); }
-    for (const [x, z] of [[0, 0], [-3.7, -1.6], [3.7, -1.6]]) { cyl(.54, .54, .06, 0xfff4e0, x, .56, z, undefined, 28); cyl(.06, .06, .55, 0x33283c, x, .28, z); cyl(.28, .32, .05, 0x33283c, x, .03, z); for (const s of [-1, 1]) cyl(.25, .29, .27, 0xd8604a, x + s * .95, .14, z); cyl(.045, .045, .14, 0xffffff, x, .66, z, undefined, 10); ball(.03, glow(0xffd257), x, .76, z, undefined, .8, 1.5, .8); }
-  });
 }

@@ -6,6 +6,7 @@ export const G = {
   clock: RULES.total, running: false, sus: 0, cut: 0, quiet: 0, task: 0,
   known: false, honest: false, caught: false, evidence: {}, claims: [], over: false, nextQ: '', paused: false, date: null,
 };
+// date.here: he is in the cafe, so being late does not get worse.
 // Game time: these waits stop while the game is paused. Returns a function that cancels.
 const jobs = new Set();
 export function later(ms, f) { const j = { t: ms / 1000, f }; jobs.add(j); return () => jobs.delete(j); }
@@ -23,7 +24,7 @@ function checkLate() { if (G.clock <= 0 && !G.over) { G.over = true; G.running =
 export const lateMin = () => Math.min(DATE.lateMax, Math.max(0, Math.floor(-G.date.clock / DATE.secPerMin)));
 export const datePoints = () => Math.max(0, Object.values(G.date.pts).reduce((a, b) => a + b, 0) - lateMin() - G.date.missed * DATE.ignore);
 export function award(part, n) { G.date.pts[part] = n; float(`+${n} ♥`, n >= DATE.parts[part][1] * .6 ? 'good' : 'warn'); }
-export function tick(dt) { if (G.date) { if (G.running) G.date.clock -= dt; return; } if (G.running) { G.clock -= dt; checkLate(); } }
+export function tick(dt) { if (G.date) { if (G.running && !G.date.here) G.date.clock -= dt; return; } if (G.running) { G.clock -= dt; checkLate(); } }
 
 export function float(text, cls = '') {
   const d = document.createElement('div'); d.className = 'float ' + cls; d.textContent = tr(text);

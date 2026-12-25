@@ -2,6 +2,17 @@
 
 Record each completed change here with its phase, files and actual checks. The current sequence and acceptance criteria are in `PHASES.md`.
 
+## 26 December 2026 — GF module Phases 7 to 12
+
+- Objects work from every side (`src/reach.js`), in both rooms and the cafe.
+- Vibration is stronger, tuned for PlayStation, in all of Module 1, and on every call and message.
+- Ria has a new face, hair, dress and a breathier voice (`src/glam.js`, `scripts/voices.mjs`).
+- Each bump in the market drops a flower. No flowers left leads to a third ending, the slap.
+- "Cafe 7:30" is now The Late Latte (`src/cafe.js`), an enclosed cafe with 13 tables. The old `cafe()` in `props.js` is gone.
+- New mission Find Ria (`src/tasks/find.js`), 10 points. Shirt 10 to 5, shoe 15 to 10, total still 100.
+- 20 new lines have captions in both languages but no recording: there is no Sarvam key on this computer.
+- Checked: see the 26 December entry in `STATUS.md`. Not checked: a real controller or phone, and nobody has listened to the voices.
+
 ## 25 December 2026 — The team's update list for the evening
 
 - Fixed the bat in Lalit's hand during Ria's call. He now holds a phone and stays seated.

@@ -19,7 +19,7 @@ const part = (t, a, b) => clamp((t - a) / (b - a));                             
 const ease = k => k * k * (3 - 2 * k), out = k => 1 - (1 - k) ** 3, back = k => 1 + 2.7 * (k - 1) ** 3 + 1.7 * (k - 1) ** 2;
 export const wide = () => (camera.aspect < 1 ? 1.45 : 1);                                       // step back on phones
 const NAMES = { lalit: 'Lalit', sam: 'Sam', driver: 'Driver', mochi: 'Mochi', mate: 'Roommate', ria: 'Ria', kabir: 'Kabir' };
-export function caption(text, who) { cap.replaceChildren(); if (who) { const b = document.createElement('b'); b.className = who; b.textContent = NAMES[who] + ': '; cap.append(b); } const s = document.createElement('span'); setText(s, text); cap.append(s); cap.hidden = !text; }
+export function caption(text, who) { cap.replaceChildren(); if (who) { const b = document.createElement('b'); b.className = who; b.textContent = (NAMES[who] || who) + ': '; cap.append(b); } const s = document.createElement('span'); setText(s, text); cap.append(s); cap.hidden = !text; }
 function line(who, text, rig) { caption(text, who); speak(text); (who === 'lalit' && !rig ? lalit : rig)?.talk(dur(text)); }
 // Spoken lines one after another. a and b = when each line starts and ends, so pictures can follow the voices.
 export function convo(from, lines, gap = .22) { let t = from; const L = lines.map(([who, text, rig]) => { const l = { who, text, rig, a: t, b: t + dur(text) }; t = l.b + gap; return l; }); preload(L.map(l => l.text)); return { L, end: t, tick(t, once) { L.forEach((l, i) => once('say' + i + l.text, l.a, () => line(l.who, l.text, l.rig))); }, now: t => L.filter(l => t >= l.a - .12).pop() }; }

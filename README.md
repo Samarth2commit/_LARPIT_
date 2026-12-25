@@ -159,7 +159,7 @@ At 100, Sam catches you, which costs three game minutes. One game minute equals 
 
 After a cricket ending other than **Umpire Lalit**, choose **That evening…** to play the date. You can also start there with `?date=1` on the game URL. Ria wants Lalit in a navy shirt and likes sunflowers, but he has forgotten their 7:30 date.
 
-Roam the room to wash, comb your hair, find the shirt, iron it and use perfume; build a bouquet by hand; get it through the crowded market; then repair a loose shoe sole. Ria texts during three missions. Answer within six seconds with `R`, the left face button on a controller (`X` on Xbox, `□` on PlayStation), or a tap, or lose three points. The date has 100 points available: 60 or more saves it, while arriving late costs one point per game minute, up to 15. Both the text and the generated voices are available in Hinglish and English.
+Roam the room to wash, comb your hair, find the shirt, iron it and use perfume; build a bouquet by hand; get it through the crowded market; then repair a loose shoe sole. Every bump in the market drops a flower. At The Late Latte, everyone hides behind a menu: go from table to table until you find Ria, or ask the barista for a clue. Arrive with an empty bouquet and she slaps you, whatever your points. Ria texts during three missions. Answer within six seconds with `R`, the left face button on a controller (`X` on Xbox, `□` on PlayStation), or a tap, or lose three points. The date has 100 points available: 60 or more saves it, while arriving late costs one point per game minute, up to 15. Both the text and the generated voices are available in Hinglish and English.
 
 ## AI mode
 

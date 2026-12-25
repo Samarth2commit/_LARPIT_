@@ -1,10 +1,12 @@
 // The evening after cricket: Ria calls, and Lalit had forgotten the date. Films, order of play and the two endings.
-// Everything he does well gives points (G.date.pts). Below DATE.need she is sitting with someone else.
+// Everything he does well gives points (G.date.pts). Below DATE.need she is sitting with someone else. No flower left in the paper: a slap, whatever the points say.
 import { play, convo, caption, wide, idle, rest, seat } from './scenes.js';
 import { bedroom } from './bedroom.js';
 import { buzz, rumble } from './haptics.js';
-import { look, box, ball, glow, live, group, bake, still, newWorld, puff, shake, sky } from './stage.js';
-import { chaiClub, glass, roadWorld, vehicle, building, clouds, tree, lamp, dog, bouquet, flowerStall, cafe } from './props.js';
+import { look, camera, ring, box, ball, glow, live, group, bake, still, newWorld, puff, shake, sky } from './stage.js';
+import { chaiClub, glass, roadWorld, vehicle, building, clouds, tree, lamp, dog, bouquet, flower, flowerStall } from './props.js';
+import { cafeFront, cafeRoom, guests, serve } from './cafe.js';
+import { hideRia } from './tasks/find.js';
 import { street } from './tasks/run.js';
 import { lalit, mess, extra, faces, LOOKS } from './people.js';
 import { chatWith, closePhone } from './phone.js';
@@ -13,6 +15,9 @@ import { RULES, DATE, DATE_TASKS, RIA_CALL, MONEY_CALL, DATE_ENDINGS } from './d
 import { G, award, spend, datePoints, lateMin, timeText } from './state.js';
 import { tr } from './lang.js';
 const clamp = n => Math.max(0, Math.min(1, n)), part = (t, a, b) => clamp((t - a) / (b - a)), ease = k => k * k * (3 - 2 * k), mixN = (a, b, k) => a + (b - a) * k, $ = id => document.getElementById(id);
+
+// The flowers he still has: some may lie in the market
+const bunch = () => G.date.left ?? G.date.stems ?? (G.date.flower || 'sunflower');
 
 // ---------- films ----------
 function club() {
@@ -78,35 +83,64 @@ async function noWallet() {
 function stallIdle() { street(); flowerStall(40, -.9); const r = lalit.root; lalit.wear('date'); r.position.set(41.1, 0, .5); r.rotation.y = -.2; lalit.play('phone'); lalit.face('sad'); extra(LOOKS.b, 40, -1.75, .3, 'idle').face('cross'); idle(() => { const w = wide(); look(w < 1.2 ? 41.8 : 41, 1.7, 4.2 * w, w < 1.2 ? 41.6 : 41, 1.15, 0); }); }
 async function toCobbler() {
   street(); const r = lalit.root, w = wide(), X = 60; for (const s of [-1.1, 1.1]) box(.07, 1.9, .07, 0x6d4526, X + 1.2 + s, .95, -1.3); box(2.6, .07, 1.3, 0x2463b0, X + 1.2, 1.95, -1.1).rotation.x = .2; box(.9, .4, .5, 0x6d4526, X + 1.2, .2, -.35); const mochi = extra({ ...LOOKS.driver, shirt: 0x9ed0c4 }, X + 1.2, -1.05, 0, 'chai'); mochi.root.position.y = -.35;
-  const c = convo(.9, [['lalit', 'Bhaiya, jaldi! Date hai!'], ['mochi', 'Baitho. Paanch keel lagegi.', mochi]]); lalit.wear('date'); const gift = bouquet(G.date.stems || G.date.flower, lalit.rig.J.hl); gift.scale.setScalar(.8); r.rotation.y = Math.PI / 2; lalit.play('tired'); lalit.face('sad');
+  const c = convo(.9, [['lalit', 'Bhaiya, jaldi! Date hai!'], ['mochi', 'Baitho. Paanch keel lagegi.', mochi]]); lalit.wear('date'); const gift = bouquet(bunch(), lalit.rig.J.hl); gift.scale.setScalar(.8); r.rotation.y = Math.PI / 2; lalit.play('tired'); lalit.face('sad');
   await play(c.end + .4, '', (t, once) => { c.tick(t, once); r.position.set(mixN(X - 3.4, X - .1, part(t, 0, 1.3)), Math.abs(Math.sin(t * 6)) * .07 * (t < 1.3 ? 1 : 0), 0); once('stop', 1.3, () => { lalit.play('point'); lalit.face('shout'); r.rotation.y = 1.3; }); look(X + .3, 1.8, 4.3 * w, X + .4, .95, -.4); }); gift.removeFromParent();
 }
-async function atCafe(win) {
-  cafe(); const r = lalit.root, w = wide(), ria = extra(LOOKS.ria, .95, 0, -1.05, 'chat'), kind = G.date.flower || 'sunflower', made = G.date.stems || kind; let gift = bouquet(made, lalit.rig.J.hl); ria.root.position.y = -.3; ria.face('cross'); gift.scale.setScalar(.8); lalit.wear('date'); lalit.rig.J.hl.add(gift);
-  const kabir = win ? null : extra(LOOKS.kabir, -.95, 0, 1.05, 'laugh'); if (kabir) { kabir.root.position.y = -.3; ria.face('flirt'); ria.play('laugh'); }
-  const c = convo(2.1, win ? [['ria', 'Pata hai kitne baje hain?', ria], ['lalit', 'Sorry! Shoe ka sole nikal gaya. Sach mein!'], ['ria', 'Naya bahana hai… par shoe sach mein toota hai.', ria], ['lalit', 'Yeh… tumhare liye.'], ['ria', kind === 'sunflower' ? 'Sunflowers! Tumhe yaad tha.' : 'Hmm. Sunflowers bola tha. Par cute hai.', ria], ['ria', 'Baitho. Agli baar 7:30 matlab 7:30.', ria]]
-    : [['lalit', 'Ria! Sorry, main… yeh kaun hai?'], ['ria', 'Kabir. Woh time pe aaya tha.', ria], ['kabir', 'Hi bro. Nice flowers.', kabir], ['ria', 'Bahut late ho gaye, Lalit.', ria], ['lalit', 'Koi na… main bas 5 minutes mein aata hoon.']]);
-  lalit.play('run'); lalit.face('shout'); const heart = () => puff(0, 1.7, .2, { c: 0xff5f8a, n: 12, size: .08, up: 1.5, speed: 1, life: 1.4 });
-  await play(c.end + 1.2, win ? 'Cafe 7:30. She is still here.' : 'Cafe 7:30. She is not alone.', (t, once) => {
-    c.tick(t, once); const k = 1 - (1 - part(t, 0, 1.7)) ** 3, end = win ? [-.75, 1.05] : [0, 1.9]; r.position.set(mixN(-4, end[0], k), 0, mixN(5.5, end[1], k)); r.rotation.y = mixN(2.6, win ? 2.1 : Math.PI, k); once('stop', 1.7, () => { lalit.play(win ? 'tired' : 'idle', .5); lalit.face(win ? 'sad' : 'shock'); sfx('pant'); if (!win) shake(.15); });
+// Through the door of The Late Latte
+async function enterCafe() {
+  const door = cafeFront(), r = lalit.root, w = wide(), step = (t, n) => Math.floor(t * n) !== Math.floor((t - .017) * n); lalit.wear('date'); lalit.face('shout'); const gift = bouquet(bunch(), lalit.rig.J.hl); gift.scale.setScalar(.8);
+  await play(3.7, `The Late Latte. ${timeText()}.`, (t, once) => {
+    const a = part(t, 0, 1.5), b = part(t, 2.2, 3.2); r.position.set(mixN(mixN(-8.5, 0, a), 0, b), 0, mixN(mixN(-.6, -1.7, a), -5, b)); r.rotation.y = a < 1 ? Math.PI / 2 : mixN(Math.PI / 2, Math.PI, ease(part(t, 1.5, 1.8))); once('run', 0, () => lalit.play('run', 1.2)); if ((a < 1 || (b > 0 && b < 1)) && step(t, 8)) { sfx('step'); buzz('step'); }
+    once('stop', 1.5, () => { lalit.play('tired', .6); lalit.face('sad'); sfx('pant'); }); once('open', 2, () => { sfx('door'); sfx('bell'); buzz('pick'); }); once('in', 2.2, () => { lalit.play('walk', 1.4); lalit.face('calm'); }); door.rotation.y = 1.7 * ease(part(t, 2, 2.35)); once('gone', 3.15, () => (r.visible = false));
+    const z = ease(part(t, .2, 3.4)); look(mixN(-3.4, .5, z), mixN(1.7, 1.9, z), mixN(6.6, 2.6, z) * (w > 1 ? 1.25 : 1), mixN(-.6, 0, z), mixN(2.9, 1.7, z), -4);
+  }); gift.removeFromParent();
+}
+// At her table. how: win, lose or slap. Everything is measured from the table, and mirrored when she sits on the left
+async function atCafe(how) {
+  const C = cafeRoom(), F = guests(C, G.date.table, false), T = F.seats[G.date.table], s = T.s, win = how === 'win', slap = how === 'slap', r = lalit.root, w = wide(), ria = T.p, kind = G.date.flower || 'sunflower', have = bunch(), sun = kind === 'sunflower' && (!Array.isArray(have) || have.includes('sunflower'));
+  const put = (o, x, z, y = 0) => o.position.set(T.x + s * x, y, T.z + z), face = (o, a) => (o.rotation.y = s * a), eye = (x, y, z, a, b, c) => { look(T.x + s * x, y, T.z + z, T.x + s * a, b, T.z + c); C.see(); }, heart = () => puff(T.x, 1.7, T.z + .2, { c: 0xff5f8a, n: 12, size: .08, up: 1.5, speed: 1, life: 1.4 });
+  F.seats.forEach(q => { const dx = Math.abs(q.x - T.x), dz = q.z - T.z; if (q !== T && dz > .5 && dx < 3.2) { q.p.root.visible = false; if (q.pal) q.pal.root.visible = false; } }); put(ria.root, .95, 0, -.3); face(ria.root, -1.05); ria.face('cross');      // nobody sits between the camera and her
+  let gift = bouquet(have, lalit.rig.J.hl); gift.scale.setScalar(.8); lalit.wear('date'); lalit.rig.J.hl.add(gift); lalit.play('walk', 1.6); lalit.face('sad'); const kabir = how === 'lose' ? F.queue[1] : null; if (kabir) { glass(kabir.J.hr); glass(kabir.J.hl); }
+  const c = convo(2.1, win ? [['ria', 'Pata hai kitne baje hain?', ria], ['lalit', 'Sorry! Shoe ka sole nikal gaya. Sach mein!'], ['ria', 'Naya bahana hai… par shoe sach mein toota hai.', ria], ['lalit', 'Yeh… tumhare liye.'], ['ria', sun ? 'Sunflowers! Tumhe yaad tha.' : 'Hmm. Sunflowers bola tha. Par cute hai.', ria], ['ria', 'Baitho. Agli baar 7:30 matlab 7:30.', ria]]
+    : slap ? [['ria', 'Pata hai kitne baje hain?', ria], ['lalit', 'Yeh… tumhare liye.'], ['ria', 'KYA?! Phir se bolo.', ria]]
+      : [['lalit', 'Ria! Sorry, main… yeh kaun hai?'], ['ria', 'Kabir. Woh time pe aaya tha.', ria], ['kabir', 'Hi bro. Nice flowers.', kabir], ['ria', 'Bahut late ho gaye, Lalit.', ria], ['lalit', 'Koi na… main bas 5 minutes mein aata hoon.']]);
+  const hit = c.end + .55, c2 = slap ? convo(hit + 1.7, [['ria', 'Bahut late ho gaye, Lalit.', ria], ['lalit', 'Koi na… main bas 5 minutes mein aata hoon.']]) : null; let print = null;
+  await play((c2 || c).end + 1.2, win ? 'The Late Latte. She is still here.' : slap ? 'The Late Latte. The bouquet is empty.' : 'The Late Latte. She is not alone.', (t, once) => {
+    c.tick(t, once); c2?.tick(t, once); serve(F.waiter, .0166); const k = 1 - (1 - part(t, 0, 1.5)) ** 3, end = win ? [-.75, 1.05] : slap ? [-.8, .95] : [0, 1.75]; if (t < 1.8) { put(r, mixN(-2.4, end[0], k), mixN(2.6, end[1], k)); face(r, mixN(2.4, win ? 2.1 : slap ? 2.2 : Math.PI, k)); } once('stop', 1.5, () => { lalit.play(win ? 'tired' : 'idle', .5); lalit.face(how === 'lose' ? 'shock' : 'sad'); sfx('pant'); });
+    const z = ease(part(t, 0, 2.2));
     if (win) {
-      once('give', c.L[3].a, () => { lalit.play('point'); lalit.face('happy'); gift.removeFromParent(); lalit.rig.J.hr.add(gift); gift.rotation.x = 1.45; }); once('take', c.L[4].a - .1, () => { gift.removeFromParent(); ria.J.hr.add(gift); gift.rotation.x = 1.2; ria.face('flirt'); ria.play('chai'); sfx('good'); heart(); music('chai'); });
-      once('sit', c.L[5].a, () => { heart(); gift.removeFromParent(); gift = group(); gift.add(bouquet(made)); gift.position.set(.1, .66, -.12); gift.rotation.set(.3, .4, 1.35); ria.play('coy'); }); once('wink', c.L[5].b - .5, () => { ria.wink(); sfx('pick'); buzz('pick'); }); if (t > c.L[5].a) { r.position.set(-.95, -.3, 0); r.rotation.y = 1.05; } once('sit2', c.L[5].a, () => { lalit.play('chat'); lalit.face('happy'); }); const z = ease(part(t, 1.5, 3)), q = ease(part(t, c.L[4].a - .3, c.L[4].a + .8)); look(mixN(mixN(-1.5, .1, z), .2, q), mixN(2.4, 1.7, z), mixN(mixN(7.5, 5, z), 3.6, q) * w, 0, 1.05, 0);
-      const l5 = c.L[5]; if (t > l5.a + .1) { const n = ease(part(t, l5.a, l5.b)); return look(-.25 - n * .05, 1.3, (1.55 - n * .15) * w, .82, 1.12, -.02); }                                                            // close on her: a smile, a wink
-    } else {
-      once('turn', c.L[1].a, () => { kabir.play('chat'); ria.play('chat'); ria.face('cross'); }); once('drop', c.L[3].a, () => { gift.removeFromParent(); lalit.face('sad'); sfx('trip'); const g = live(group()); const b = bouquet(made, g); b.rotation.z = 1.5; g.position.set(r.position.x + .35, .12, r.position.z + .1); music(''); });
-      const go = c.L[4].b, a = part(t, go - .2, go + 1.4); once('go', go - .2, () => { lalit.play('tired', .7); sfx('lose'); ria.play('laugh'); ria.face('flirt'); }); if (a) { r.rotation.y = -.5; r.position.set(mixN(0, -1.4, a), 0, mixN(1.9, 4, a)); } const z = ease(part(t, 1.5, 3)); look(mixN(1.4, 0, z), mixN(2.6, 2, z), mixN(8, 6.1, z) * w, 0, 1, .4);
+      once('give', c.L[3].a, () => { lalit.play('point'); lalit.face('happy'); gift.removeFromParent(); lalit.rig.J.hr.add(gift); gift.rotation.x = 1.45; }); once('take', c.L[4].a - .1, () => { gift.removeFromParent(); ria.J.hr.add(gift); gift.rotation.x = 1.2; ria.face('flirt'); ria.play('chai'); sfx('good'); buzz('equip'); heart(); music('chai'); }); once('soft', c.L[2].b - .4, () => ria.face('tease'));
+      once('sit', c.L[5].a, () => { heart(); gift.removeFromParent(); gift = group(); gift.add(bouquet(have)); put(gift, .1, -.12, .66); gift.rotation.set(.3, .4, 1.35); ria.play('coy'); lalit.play('chat'); lalit.face('happy'); }); once('wink', c.L[5].b - .5, () => { ria.wink(); sfx('pick'); buzz('pick'); }); if (t > c.L[5].a) { put(r, -.95, 0, -.3); face(r, 1.05); }
+      const l5 = c.L[5], q = ease(part(t, c.L[4].a - .3, c.L[4].a + .8)); if (t > l5.a + .1) { const n = ease(part(t, l5.a, l5.b)); return eye(-.25 - n * .05, 1.3, (1.6 - n * .15) * w, .82, 1.14, -.02); }      // close on her: a smile, a wink
+      return eye(mixN(mixN(-1.5, .1, z), .2, q), mixN(2.6, 1.7, z), mixN(mixN(5.4, 4.4, z), 3.5, q) * w, 0, 1.05, 0);
     }
+    if (slap) {
+      once('give', c.L[1].a, () => { lalit.play('point'); lalit.face('happy'); gift.removeFromParent(); lalit.rig.J.hr.add(gift); gift.rotation.x = 1.45; }); once('leaf', c.L[1].b - .3, () => { sfx('pop'); lalit.face('shock'); const p = gift.getWorldPosition(gift.position.clone()); puff(p.x, p.y, p.z, { c: 0x5fae55, n: 2, size: .05, up: .5, speed: .4, gravity: 1.2, life: 1.5 }); });
+      once('stand', c.L[2].a, () => { ria.play('pose'); ria.face('angry'); sfx('drag'); buzz('step'); music(''); }); const up = ease(part(t, c.L[2].a, c.L[2].a + .4)); if (t >= 1.8 && t < hit) put(r, mixN(-.8, -.15, ease(part(t, c.L[2].a + .5, c.L[2].a + 1.1))), .95); put(ria.root, mixN(.95, .5, up), mixN(0, .72, up), mixN(-.3, 0, up)); if (t < c2.L[0].b) face(ria.root, mixN(-1.05, -1.02, up)); once('wind', hit - .42, () => { ria.play('slap'); ria.face('shout'); sfx('whoosh'); });
+      once('slap', hit, () => {
+        sfx('slap'); buzz('hit'); shake(.55); lalit.play('fall'); lalit.face('shock'); gift.removeFromParent(); const g = live(group()), b = bouquet([], g); b.rotation.z = 1.5; put(g, -1.05, 1.7, .12); print = live(group(lalit.rig.J.head)); for (let i = 0; i < 4; i++) box(.016, .075, .012, 0xc0281c, (i - 1.5) * .023, .035, 0, print); ball(.042, 0xc0281c, 0, -.03, 0, print, 1, .85, .25); print.position.set(-s * .165, .2, .19); print.rotation.y = -s * .7;
+        const p = r.position; for (const col of [0xffd257, 0xffffff, 0xff8f6b]) puff(p.x, 1.45, p.z, { c: col, n: 9, size: .07, speed: 3, up: 1.6, gravity: 3 }); for (const o of F.all) if (o !== ria && o !== F.barista && o !== F.player) { o.face('shock'); const q = o.root.position; o.root.rotation.y = Math.atan2(p.x - q.x, p.z - q.z); if (o.clip === 'laugh') o.play('chat'); } F.player.play('sit');
+      });
+      const f = part(t, hit, hit + .75); if (t > hit) { put(r, mixN(-.15, -1.05, 1 - (1 - f) ** 2), mixN(.95, 1.35, f), Math.sin(f * Math.PI) * .35); face(r, 2.2 - (1 - (1 - f) ** 2) * (Math.PI * 4 + 1.35)); }      // two turns in the air
+      once('sit', hit + .75, () => { lalit.play('dizzy'); lalit.face('sad'); sfx('thud'); buzz('hit'); shake(.25); puff(r.position.x, .1, r.position.z, { n: 14, size: .12, speed: 2 }); }); once('calm', hit + .8, () => { ria.play('pose'); ria.face('cross'); });
+      if (t > hit + .8 && Math.floor(t * 5) !== Math.floor((t - .017) * 5)) puff(r.position.x + Math.cos(t * 7) * .3, 1.32, r.position.z + Math.sin(t * 7) * .3, { c: 0xffd257, n: 1, size: .055, up: .15, speed: .1, life: .6 });
+      const gone = part(t, c2.L[0].b, c2.end + .6); once('go', c2.L[0].b, () => { ria.play('walk', .9); sfx('lose'); }); if (gone) { put(ria.root, mixN(.5, 3.2, gone), .72 + gone * .5); face(ria.root, 1.45); }
+      if (t < c.L[1].a) return eye(mixN(-1.4, -.3, z), mixN(2.5, 1.6, z), mixN(5, 3.7, z) * w, .2, 1.1, .3); if (t < c.L[2].a) { const n = part(t, c.L[1].a, c.L[2].a); return eye(.05, 1.4 - n * .05, (3.3 - n * .5) * w + .3, .05, 1.02, .3); }      // the empty paper
+      if (t < hit + .1) { const n = ease(part(t, c.L[2].a, hit)); return eye(mixN(-.5, .1, n), 1.55, mixN(3.3, 3.1, n) * w + .3, .18, 1.25, .8); } const n = ease(part(t, hit + .1, hit + 1)); return eye(mixN(.1, -.35, n), mixN(1.55, 1.75, n), mixN(3.4, 4.5, n) * w, mixN(.18, -.4, n), mixN(1.25, .85, n), .9);
+    }
+    // Kabir comes back from the counter with two coffees and sits down opposite her
+    const b = part(t, .1, 1.7); if (t < 1.75) { put(kabir.root, mixN(-3.6, -.95, b), mixN(-1.3, -.15, b)); face(kabir.root, 1.3); once('kw', 0, () => kabir.play('tray')); } once('ks', 1.75, () => { put(kabir.root, -.95, 0, -.3); face(kabir.root, 1.05); kabir.play('chat'); kabir.face('happy'); ria.play('laugh'); ria.face('flirt'); shake(.1); sfx('sip'); }); once('turn', c.L[1].a, () => { ria.play('chat'); ria.face('cross'); });
+    once('drop', c.L[3].a, () => { gift.removeFromParent(); lalit.face('sad'); sfx('trip'); buzz('hit'); const g = live(group()), q = bouquet(have, g); q.rotation.z = 1.5; put(g, .35, 1.85, .12); music(''); }); const go = c.L[4].b, a = part(t, go - .2, go + 1.4); once('go', go - .2, () => { lalit.play('tired', .7); sfx('lose'); ria.play('laugh'); ria.face('flirt'); }); if (a) { face(r, -.5); put(r, mixN(0, -1.4, a), mixN(1.75, 3.4, a)); } eye(mixN(1.4, 0, z), mixN(2.6, 1.9, z), mixN(6.4, 5.2, z) * w, 0, 1, .4);
   });
-  gift.removeFromParent();
+  gift.removeFromParent(); print?.removeFromParent(); r.position.y = 0;
 }
 
 // ---------- order of play ----------
-// tools: playTask and card from main.js. from: 1 the whole evening, 2 getting ready, 3 flowers, 4 the run. show: 'win' or 'lose' plays only that ending.
+// tools: playTask and card from main.js. from: 1 the whole evening, 2 getting ready, 3 flowers, 4 the market, 5 the cafe. show: 'win', 'lose' or 'slap' plays only that ending.
 export async function dateNight({ playTask, card }, from = 1, show = '') {
   G.date = { clock: DATE.total, pts: {}, flower: '', missed: 0 }; Object.assign(G, { over: false, running: false, sus: 0, cut: 0, quiet: 9, nextQ: '' }); sky.evening = true; ambience(0); $('hud').hidden = $('pause').hidden = false; closePhone();
-  if (from > 1 || show) for (const k of Object.keys(DATE.parts).slice(0, { 2: 1, 3: 6, 4: 8 }[from] ?? 10)) G.date.pts[k] = Math.round(DATE.parts[k][1] * (show === 'lose' ? .3 : .7));       // a jump ahead for testing: the parts before it count as average
-  if (from > 1 || show) { G.date.flower = 'sunflower'; G.date.clock -= { 2: 20, 3: 120, 4: 165 }[from] ?? 270; }
+  if (from > 1 || show) for (const k of Object.keys(DATE.parts).slice(0, { 2: 1, 3: 6, 4: 8, 5: 10 }[from] ?? 11)) G.date.pts[k] = Math.round(DATE.parts[k][1] * (show === 'lose' ? .3 : .7));       // a jump ahead for testing: the parts before it count as average
+  if (from > 1 || show) { G.date.flower = 'sunflower'; G.date.clock -= { 2: 20, 3: 120, 4: 165, 5: 260 }[from] ?? 270; } if (show === 'slap') G.date.left = []; if (show) G.date.here = true;
   const task = async id => { G.running = true; await playTask(DATE_TASKS[id], 0); G.running = false; }, less = (o, part) => award(part, Math.max(0, o.n - o.miss * 3));
   if (!show) {
     if (from <= 1) {
@@ -114,9 +148,11 @@ export async function dateNight({ playTask, card }, from = 1, show = '') {
     }
     if (from <= 2) { music('home'); await task('ready'); await leaveHome(); }
     if (from <= 3) { music('road'); await task('flowers'); if (!G.date.flower) G.date.flower = 'plastic'; await noWallet(); stallIdle(); less(await chatWith({ name: 'Sam', face: faces.happy, ...MONEY_CALL }), 'lie'); rest(); }
-    music('run'); ambience(1); await task('dash'); ambience(0); await toCobbler(); await task('cobbler'); spend(Math.max(DATE.cobblerMin, Math.floor(G.date.clock / DATE.secPerMin) + 2) * RULES.secPerMin, 'at the cobbler');          // nails take time. A fast player waits longer: nobody is there before 7:31, because the story says he is late
+    if (from <= 4) { music('run'); ambience(1); await task('dash'); ambience(0); await toCobbler(); await task('cobbler'); spend(Math.max(DATE.cobblerMin, Math.floor(G.date.clock / DATE.secPerMin) + 2) * RULES.secPerMin, 'at the cobbler');          // nails take time. A fast player waits longer: nobody is there before 7:31, because the story says he is late
+    }
+    G.date.here = true; hideRia(); music('chai'); await enterCafe(); await task('find');
   }
-  const points = datePoints(), win = points >= DATE.need, late = lateMin(), e = DATE_ENDINGS[win ? 'win' : 'lose'], when = timeText(); music(win ? 'home' : 'chai'); await atCafe(win); G.over = true; $('pause').hidden = true;
+  if (G.date.table === undefined) hideRia(); const points = datePoints(), how = G.date.left?.length === 0 ? 'slap' : points >= DATE.need ? 'win' : 'lose', late = lateMin(), e = DATE_ENDINGS[how], when = timeText(); music(how === 'win' ? 'home' : 'chai'); await atCafe(how); G.over = true; $('pause').hidden = true;
   const rows = Object.entries(DATE.parts).map(([k, [name, max]]) => `<li><span>${tr(name)}</span><b>${G.date.pts[k] || 0}/${max}</b></li>`).join('') + (late ? `<li class="minus"><span>${tr('Late')} (${when})</span><b>−${late}</b></li>` : '') + (G.date.missed ? `<li class="minus"><span>${tr('Ignored Ria')}</span><b>−${G.date.missed * DATE.ignore}</b></li>` : '');
   const again = await card(`<h2>${tr(e.title)}</h2><p>${tr(e.text)}</p><ul class="points">${rows}</ul><p class="score">♥ ${points} · ${tr('Ria needed')} ${DATE.need}</p>`, ['Try the date again', 'Play again'], 'end');
   location.href = location.pathname + (again ? '' : '?date=1');

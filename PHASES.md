@@ -60,25 +60,26 @@ Its own phase plan is in [GF module 2.md](<GF module 2.md>).
 | Step | What the player does | Most points |
 |---|---|---|
 | 1. Ria's call | Pick a reply. She says what she wants: navy shirt, sunflowers, no red roses | 10 |
-| 2. Get ready | Run freely around the room: wash the face (5), comb the hair (5), search for the navy shirt (10). Iron and perfume are below | 20 |
+| 2. Get ready | Run freely around the room: wash the face (5), comb the hair (5), search for the navy shirt (5). Iron and perfume are below | 15 |
 | | Iron 12 creases without standing still | 10 |
 | | Hold and release the perfume in the green | 10 |
 | 3. Bouquet | Build it by hand: six stems into the paper, then wind the ribbon. Sunflowers are right, red roses and plastic lose points | 15 |
 | 4. Story for Sam | The wallet is in his other trousers. Get ₹500 without mentioning the date | 10 |
 | 5. The market | Walk anywhere through the crowd and keep the flowers safe. Space makes people step aside. The sole comes off at the end | 10 |
-| 6. Fix the shoe | Hammer five nails when the needle is in the green | 15 |
+| 6. Fix the shoe | Hammer five nails when the needle is in the green | 10 |
+| 7. Find Ria | Ask at the tables of The Late Latte until the menu comes down and it is her. The barista has a clue | 10 |
 
 **Rules** (all in `DATE` in `src/data.js`)
 
 - 100 points at most. Lose 1 for each minute after 7:30, 15 at most.
-- 60 or more: **Date Saved**, Ria is still there. Below 60: **Table for Two. Not You.**, Kabir came on time.
+- 60 or more: **Date Saved**, Ria is still there. Below 60: **Table for Two. Not You.**, Kabir came on time. If every flower fell out in the market: **Empty Bouquet. Full Slap.**, whatever the points say.
 - One game minute is 5 seconds. The cobbler takes 6 minutes, or longer for a fast player, so nobody arrives before 7:31.
 - A points badge replaces Sam's suspicion. Ria writes in three missions: no answer in 6 seconds costs 3 points. Sam does not write.
 - Out of time: the mission restarts with the same clock and points, or the player skips it, loses 1 minute and gets no points for it.
 
-**Files.** `src/date.js` (order of play, films, endings), `src/tasks/ready.js`, `flowers.js`, `market.js` and `cobbler.js`.
+**Files.** `src/date.js` (order of play, films, endings), `src/cafe.js` (the cafe and its guests), `src/tasks/ready.js`, `flowers.js`, `market.js`, `cobbler.js` and `find.js`.
 
-**Test shortcuts.** `?date=1` whole evening, `2` getting ready, `3` flowers, `4` the market, `?date=win` or `?date=lose` for an ending.
+**Test shortcuts.** `?date=1` whole evening, `2` getting ready, `3` flowers, `4` the market, `5` the cafe, `?date=win`, `?date=lose` or `?date=slap` for an ending.
 
 **Checked on 25 December, automated player in Chrome**
 

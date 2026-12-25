@@ -18,7 +18,7 @@ export default function (ctx) {
   let n = 0, miss = 0, phase = 0, wait = .5, swing = 0, t = 0, k = 0;
   const strike = () => {
     if (wait > 0 || n === NAILS) return; swing = 1; wait = .38; const nail = nails[n];
-    if (k >= LOW && k <= HIGH) { nail.position.y = -.17; n++; sfx('thud'); sfx('pick'); buzz('equip'); shake(.08); if (n === NAILS) { award('shoe', Math.max(3, 15 - miss * 2)); ctx.float('Good as new. Almost.', 'good'); later(1100, ctx.done); } }
+    if (k >= LOW && k <= HIGH) { nail.position.y = -.17; n++; sfx('thud'); sfx('pick'); buzz('equip'); shake(.08); if (n === NAILS) { award('shoe', Math.max(2, 10 - miss * 2)); ctx.float('Good as new. Almost.', 'good'); later(1100, ctx.done); } }
     else { miss++; nail.rotation.z = k < LOW ? .5 : -.5; sfx('trip'); buzz('hit'); ctx.float(k < LOW ? 'Too soon! Bent nail' : 'Too late! Bent nail', 'warn'); later(260, () => (nail.rotation.z = 0)); }
   };
   const off = onPress(c => c === 'Space' && strike()); L.onpointerdown = strike; look(.5, tall ? 4 : 2.9, tall ? 5.6 : 3.9, 0, .75, 0);
