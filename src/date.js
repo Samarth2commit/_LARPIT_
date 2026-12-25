@@ -110,7 +110,7 @@ export async function dateNight({ playTask, card }, from = 1, show = '') {
   const task = async id => { G.running = true; await playTask(DATE_TASKS[id], 0); G.running = false; }, less = (o, part) => award(part, Math.max(0, o.n - o.miss * 3));
   if (!show) {
     if (from <= 1) {
-      music('chai'); await chai(); chaiIdle(); less(await chatWith({ name: 'Ria', face: faces.riaCalm, call: true, ...RIA_CALL }), 'call'); rest(); music('home'); await cabHome(); await ride(); await rushIn();
+      music('chai'); await chai(); chaiIdle(); less(await chatWith({ name: 'Ria', face: faces.ria, call: true, ...RIA_CALL }), 'call'); rest(); music('home'); await cabHome(); await ride(); await rushIn();
     }
     if (from <= 2) { music('home'); await task('ready'); await leaveHome(); }
     if (from <= 3) { music('road'); await task('flowers'); if (!G.date.flower) G.date.flower = 'plastic'; await noWallet(); stallIdle(); less(await chatWith({ name: 'Sam', face: faces.happy, ...MONEY_CALL }), 'lie'); rest(); }

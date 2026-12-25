@@ -60,6 +60,16 @@ export function ext(points, w, c, x = 0, y = 0, z = 0, parent, bevel = .06, tape
   });
   return put(g, c, x, y, z, parent);
 }
+// A face: a ball that gets narrower towards the chin
+export function egg(r, c, x = 0, y = 0, z = 0, parent) {
+  return put(geo('egg' + r, () => { const g = new THREE.SphereGeometry(r, 36, 28), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const k = Math.max(0, -p.getY(i) / r), w = 1 - .3 * k ** 1.5; p.setXYZ(i, p.getX(i) * w * .97, p.getY(i) * (1 + .02 * k), p.getZ(i) * (1 - .1 * k) * .95 + k * .012); } g.computeVertexNormals(); return g; }), c, x, y, z, parent);
+}
+// A lock of hair or a lip: a tube through the points, thin at the end. both = thin at both ends
+export function strand(points, r, c, parent, both = false) {
+  const n = points.length * 5, path = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p))), g = new THREE.TubeGeometry(path, n, r, 9), p = g.attributes.position, v = new THREE.Vector3(), m = new THREE.Vector3();
+  for (let i = 0; i <= n; i++) { const t = i / n, k = both ? .3 + .7 * Math.sin(Math.PI * t) ** .7 : t < .12 ? .55 + t * 3.75 : 1 - .82 * ((t - .12) / .88) ** 2.2; path.getPointAt(t, m); for (let q = i * 10; q < i * 10 + 10; q++) { v.fromBufferAttribute(p, q).sub(m).multiplyScalar(k).add(m); p.setXYZ(q, v.x, v.y, v.z); } }
+  g.computeVertexNormals(); return put(g, c, 0, 0, 0, parent);
+}
 // parent: undefined = current world, null = not attached to anything yet
 export function group(parent) { const g = new THREE.Group(); if (parent !== null) (parent || cur).add(g); return g; }
 export function live(g) { g.userData.live = true; return g; }            // bake() leaves live groups alone, so they can move

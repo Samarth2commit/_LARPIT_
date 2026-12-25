@@ -198,7 +198,7 @@ export const SLOTS = [[0, 0, .3], [-.13, .1, .04], [.13, .08, -.03], [-.07, -.12
 // kinds: a list of flowers, or one name for a bunch of the same
 export function bouquet(kinds = 'sunflower', parent) {
   const g = live(group(parent)), list = Array.isArray(kinds) ? kinds : Array(6).fill(kinds); cyl(.24, .05, .5, list.includes('plastic') ? 0xe26d8f : 0xc99a62, 0, .1, 0, g, 12); cyl(.075, .075, .05, 0xd8402f, 0, -.02, 0, g, 12);
-  list.forEach((k, i) => { const [x, z] = SLOTS[i % 7], f = flower(k, g); f.position.set(x * .6, -.07, z * .6); f.rotation.set(z * 1.6, 0, -x * 1.6); }); for (const [x, z] of [[-.2, 0], [.2, 0], [0, .2], [0, -.2]]) ball(.07, 0x4f9a4b, x, .36, z, g, 1, .5, 1); return bake(g);
+  list.forEach((k, i) => { const [x, z] = SLOTS[i % 7], f = flower(k, g); f.position.set(x * .6, -.07, z * .6); f.rotation.set(z * 1.6, 0, -x * 1.6); }); if (list.length) for (const [x, z] of [[-.2, 0], [.2, 0], [0, .2], [0, -.2]]) ball(.07, 0x4f9a4b, x, .36, z, g, 1, .5, 1); else { cyl(.2, .045, .42, 0x8a653c, 0, .115, 0, g, 12); for (const [x, y, z, r] of [[.05, .2, .1, .5], [-.07, .13, .03, -.7]]) cyl(.01, .012, .3, 0x3f8a3c, x, y, z, g, 6).rotation.z = r; } return bake(g);      // nothing left: crumpled paper and two bare stems
 }
 export function flowerStall(x, z) {
   still(() => {

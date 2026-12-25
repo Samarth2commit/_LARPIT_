@@ -2,20 +2,22 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { scene, box, ball, pill, ring, dome, cyl, sign, group, live, bake, glow, onNewWorld } from './stage.js';
+import { glamBody, glamHead, glamEye, glamBrow, glamLips, glamArm, glamLeg, LID, SHUT } from './glam.js';
 
 const S = Math.sin, C = Math.cos, pos = n => Math.max(0, n);
 const JOINTS = ['hips', 'chest', 'head', 'al', 'ar', 'el', 'er', 'll', 'lr', 'kl', 'kr'];
 const css = c => '#' + c.toString(16).padStart(6, '0');
 
 // l = his left (+x), r = his right (-x). He faces +z, feet at y = 0, 1.75 tall.
-export function person({ skin = 0xb97a50, shirt = 0x2463b0, trim = 0xffd257, pants = 0x2b3644, hair = 0x1b1412, shoe = 0xf5f5f2, num = '', style = 'messy', cap = 0, glam = 0 } = {}, parent) {
+export function person({ skin = 0xb97a50, shirt = 0x2463b0, trim = 0xffd257, pants = 0x2b3644, hair = 0x1b1412, shoe = 0xf5f5f2, num = '', style = 'messy', cap = 0, glam = 0, shine = 0, specs = 0 } = {}, parent) {
   const root = group(parent), J = {};
   const j = (name, p, x, y, z = 0) => { const g = live(group(p)); g.position.set(x, y, z); return (J[name] = g); };
-  const hips = j('hips', root, 0, .64), chest = j('chest', hips, 0, .04), head = j('head', chest, 0, .5);
-  box(.42, .2, .29, pants, 0, .01, 0, hips);
-  box(.47, .5, .32, shirt, 0, .24, 0, chest); box(.475, .05, .325, trim, 0, .06, 0, chest); cyl(.1, .12, .1, skin, 0, .5, 0, chest);
+  const hips = j('hips', root, 0, .64), chest = j('chest', hips, 0, .04), head = j('head', chest, 0, glam ? .535 : .5);
+  const look = { skin, shirt, trim, pants, hair, shoe, shine }, skirt = glam ? glamBody(hips, chest, look) : null;
+  if (!glam) { box(.42, .2, .29, pants, 0, .01, 0, hips); box(.47, .5, .32, shirt, 0, .24, 0, chest); box(.475, .05, .325, trim, 0, .06, 0, chest); cyl(.1, .12, .1, skin, 0, .5, 0, chest); }
   if (num) { sign(num, .2, .24, css(shirt), 0, .27, .163, chest); sign(num, .28, .32, css(shirt), 0, .27, -.163, chest).rotation.y = Math.PI; }
   // head
+  if (glam) glamHead(head, look); else {
   ball(.26, skin, 0, .25, 0, head, 1, 1.02, .95); ball(.055, skin, -.255, .23, 0, head); ball(.055, skin, .255, .23, 0, head); ball(.032, skin, 0, .2, .25, head);
   dome(.283, hair, 0, .25, -.012, head, .53).rotation.x = -.42;
   if (cap) { dome(.295, cap, 0, .28, 0, head, .45); const b = cyl(.17, .17, .025, cap, 0, .34, .24, head); b.scale.z = 1.15; b.rotation.x = .12; }
@@ -26,21 +28,21 @@ export function person({ skin = 0xb97a50, shirt = 0x2463b0, trim = 0xffd257, pan
   } else if (style === 'bun') ball(.13, hair, 0, .5, -.16, head);
   else if (style === 'long') { ball(.25, hair, 0, .16, -.11, head, 1.08, 1.35, .72); for (const x of [-.235, .235]) pill(.055, .24, hair, x, .12, -.02, head); }
   else dome(.29, hair, 0, .29, .02, head, .4).rotation.x = -.1;
-  const eyes = [-.095, .095].map(x => { const e = live(group(head)); e.position.set(x, .26, .228); ball(.036, 0x14100e, 0, 0, 0, e, 1, 1.4, .5); ball(.011, glow(0xffffff), .012, .02, .017, e).castShadow = false; if (glam) { ball(.041, 0x14100e, 0, .008, -.004, e, 1.12, 1.35, .45); for (const [a, l] of [[.55, .052], [.95, .046], [1.35, .036]]) { const q = box(.012, l, .012, 0x14100e, (x < 0 ? -1 : 1) * (.03 + a * .004), .05 - a * .008 + .012, .012, e); q.rotation.z = (x < 0 ? 1 : -1) * (1.45 - a * .55); } } return e; });
-  const brows = [-1, 1].map(s => { const b = live(group(head)); b.position.set(s * .098, .36, .213); box(glam ? .085 : .1, glam ? .015 : .024, .03, hair, 0, 0, 0, b); return b; });
-  const mouth = {}, lip = glam ? 0xc2274b : 0x5d1f1a, m = (n, f) => { const g = live(group(head)); g.position.set(0, .125, .222); f(g); g.visible = false; mouth[n] = g; };
+  }
+  if (specs) { for (const x of [-.095, .095]) ring(.062, .009, specs, x, .26, .25, head); box(.06, .012, .012, specs, 0, .265, .258, head); for (const x of [-.2, .2]) box(.012, .012, .16, specs, x * 1.12, .27, .17, head).rotation.y = x * 1.6; }
+  const eyes = [-.095, .095].map(x => { const e = live(group(head)); if (glam) return glamEye(e, Math.sign(x)); e.position.set(x, .26, .228); ball(.036, 0x14100e, 0, 0, 0, e, 1, 1.4, .5); ball(.011, glow(0xffffff), .012, .02, .017, e).castShadow = false; return e; });
+  const brows = [-1, 1].map(s => { const b = live(group(head)); b.position.set(s * .098, .36, glam ? .218 : .213); glam ? glamBrow(b, s, hair) : box(.1, .024, .03, hair, 0, 0, 0, b); return b; });
+  const mouth = {}, lip = 0x5d1f1a, m = (n, f) => { const g = live(group(head)); g.position.set(0, .125, .222); f(g); g.visible = false; mouth[n] = g; };
   m('smile', g => (ring(.055, .011, lip, 0, .03, 0, g, Math.PI).rotation.z = Math.PI)); m('flat', g => box(.09, .02, .02, lip, 0, 0, 0, g));
   m('frown', g => ring(.05, .011, lip, 0, -.02, 0, g, Math.PI)); m('open', g => { ball(.05, lip, 0, 0, 0, g, 1.1, 1, .4); ball(.03, 0xd8606a, 0, -.02, .008, g, 1.1, .6, .5); });
-  if (glam) {                                                                // lips, a small bindi, blush, gold earrings and a fine chain
-    for (const n of ['smile', 'flat', 'frown']) ball(.03, lip, 0, n === 'smile' ? -.024 : 0, .006, mouth[n], n === 'smile' ? 1.15 : 1.35, .5, .45); m('smirk', g => { const r = ring(.052, .012, lip, .004, .03, 0, g, Math.PI * .8); r.rotation.z = Math.PI * 1.2; ball(.03, lip, .006, -.02, .006, g, 1.25, .5, .45); ball(.012, lip, .056, .034, 0, g); });
-    ball(.016, 0xc2274b, 0, .345, .238, head, 1, 1, .5); for (const s of [-1, 1]) { ball(.04, 0xdb7a68, s * .16, .165, .185, head, 1.1, .6, .3); ball(.02, 0xf2c230, s * .262, .175, .05, head); dome(.032, 0xf2c230, s * .264, .12, .055, head, .5); ball(.011, 0xffe9a0, s * .264, .11, .055, head); } ring(.105, .008, 0xf2c230, 0, .485, .012, chest).rotation.x = 1.35; ball(.018, 0xf2c230, 0, .455, .163, chest);
-  }
+  if (glam) glamLips(mouth, m);
   m('foam', g => [[0, 0, .05], [-.05, .01, .035], [.05, .012, .035], [.02, -.045, .032], [-.03, -.04, .028]].forEach(([x, y, r]) => ball(r, 0xffffff, x, y, .01, g)));
   // limbs
   for (const [k, s] of [['l', 1], ['r', -1]]) {
     const a = j('a' + k, chest, s * .275, .41), e = j('e' + k, a, 0, -.25), l = j('l' + k, hips, s * .115, 0), n = j('k' + k, l, 0, -.28);
+    if (glam) { glamArm(a, e, s, look); glamLeg(l, n, look); } else {
     pill(.082, .12, shirt, 0, -.07, 0, a); pill(.06, .16, skin, 0, -.16, 0, a); pill(.057, .15, skin, 0, -.11, 0, e); ball(.075, skin, 0, -.25, 0, e);
-    pill(.098, .18, pants, 0, -.13, 0, l); pill(.085, .17, pants, 0, -.12, 0, n); box(.17, .13, .31, shoe, 0, -.295, .05, n); box(.175, .04, .32, trim, 0, -.34, .05, n);
+    pill(.098, .18, pants, 0, -.13, 0, l); pill(.085, .17, pants, 0, -.12, 0, n); box(.17, .13, .31, shoe, 0, -.295, .05, n); box(.175, .04, .32, trim, 0, -.34, .05, n); }
     J['h' + k] = live(group(e)); J['h' + k].position.y = -.25;                       // hands: attach things here
   }
   [...JOINTS.map(n => J[n]), ...eyes, ...brows, ...Object.values(mouth)].forEach(bake);
@@ -48,8 +50,8 @@ export function person({ skin = 0xb97a50, shirt = 0x2463b0, trim = 0xffd257, pan
     root, J, clip: 'idle', speed: 1, t: Math.random() * 9, blink: 2, winking: 0, mood: '', fresh: true, talkFor: 0, reach: null, reachL: null,
     face(mood) {
       if (this.mood === mood) return this; this.mood = mood;
-      const [tilt, y, mo] = { happy: [0, .365, 'smile'], calm: [0, .36, 'flat'], sad: [-.3, .365, 'frown'], cross: [.35, .345, 'flat'], angry: [.55, .33, 'frown'], shout: [.55, .335, 'open'], shock: [-.15, .4, 'open'], foam: [0, .37, 'foam'], sleep: [-.1, .35, 'flat'], flirt: [-.12, .372, glam ? 'smirk' : 'smile'] }[mood];
-      brows.forEach((b, i) => { b.rotation.z = (i ? 1 : -1) * tilt; b.position.y = y + (mood === 'flirt' && i ? .018 : 0); }); this.mouth = mo; for (const n in mouth) mouth[n].visible = n === mo; return this;
+      const [tilt, y, mo] = { happy: [0, .365, 'smile'], calm: [0, .36, 'flat'], sad: [-.3, .365, 'frown'], cross: [.35, .345, 'flat'], angry: [.55, .33, 'frown'], shout: [.55, .335, 'open'], shock: [-.15, .4, 'open'], foam: [0, .37, 'foam'], sleep: [-.1, .35, 'flat'], flirt: [-.12, .372, glam ? 'smirk' : 'smile'], tease: [-.05, .372, 'smile'] }[mood];
+      brows.forEach((b, i) => { b.rotation.z = (i ? 1 : -1) * tilt; b.position.y = y + (mood === 'flirt' && i ? .016 : 0) + (glam ? .016 : 0); }); this.mouth = mo; for (const n in mouth) mouth[n].visible = n === mo; return this;
     },
     wink() { this.winking = .45; return this; },
     talk(sec) { this.talkFor = sec; return this; },
@@ -61,7 +63,8 @@ export function person({ skin = 0xb97a50, shirt = 0x2463b0, trim = 0xffd257, pan
       this.blink -= dt; if (this.blink < -.12) this.blink = 1.5 + Math.random() * 3;
       if (this.talkFor > 0) { this.talkFor -= dt; const o = this.talkFor > 0 && S(this.t * 23) + S(this.t * 13) > -.3; for (const n in mouth) mouth[n].visible = n === (o ? 'open' : this.mouth === 'open' ? 'flat' : this.mouth); if (this.talkFor <= 0) for (const n in mouth) mouth[n].visible = n === this.mouth; }
       if (this.reach) solveArm(J, this.reach); if (this.reachL) solveArm(J, this.reachL, 'l');
-      this.winking -= dt; eyes.forEach((e, i) => (e.scale.y = this.mood === 'sleep' || (i && this.winking > 0) ? .12 : this.mood === 'shock' ? 1.3 : this.blink < 0 ? .12 : this.mood === 'flirt' ? .74 : 1));
+      this.winking -= dt; if (glam) { eyes.forEach((e, i) => { const open = (i && this.winking > 0) || this.blink < 0 ? SHUT : LID[this.mood] ?? .4; e.lid.rotation.x += (-open - e.lid.rotation.x) * Math.min(1, dt * 26 + (dt ? 0 : 1)); }); skirt.visible = J.ll.rotation.x > -.8; }
+      else eyes.forEach((e, i) => (e.scale.y = this.mood === 'sleep' || (i && this.winking > 0) ? .12 : this.mood === 'shock' ? 1.3 : this.blink < 0 ? .12 : this.mood === 'flirt' ? .74 : 1));
     },
   };
   return rig.face('happy');
@@ -106,6 +109,8 @@ const CLIPS = {
   show: t => ({ ar: [0, 0, -2.85 + S(t * 6) * .06], er: [0], al: [0, 0, .5], el: [-1.6], head: [-.25, -.25], lift: Math.abs(S(t * 7)) * .05 }),
   // seated, her cheek on her hand, looking up with her head to one side
   coy: t => ({ ll: [-1.5, 0, .12], lr: [-1.5, 0, -.12], kl: [1.45], kr: [1.45], ar: [-1.05, 0, .28], er: [-1.95], al: [-.7, 0, .15], el: [-.75], chest: [.2, S(t * .8) * .05], head: [-.06 + S(t * 1.1) * .02, .16 + S(t * .8) * .06, .17] }),
+  // standing: one hand on her hip, weight on one leg
+  pose: t => ({ al: [.1, 0, .85], el: [-1.5, 0, -.9], ar: [0, 0, -.16], er: [-.25], hips: [0, 0, .07], chest: [.02, S(t * .9) * .05, -.1], ll: [0, 0, .05], lr: [-.12, 0, -.08], kr: [.22], head: [-.02, .1 + S(t * .8) * .05, .1], lift: S(t * 1.6) * .005 }),
   // cricket
   guard: t => ({ ll: [-.4, 0, .16], lr: [-.4, 0, -.16], kl: [.65], kr: [.65], al: [-.8 + S(t * 7) * .06, 0, -.4], ar: [-.8 + S(t * 7) * .06, 0, .4], el: [-.3], er: [-.3], chest: [.42], head: [-.3, -.55], lift: -.07 }),
   swing: t => { const k = Math.min(1, t * 4.5); return { ll: [-.5 * k, 0, .2], lr: [.35 * k, 0, -.2], kl: [.4], kr: [.5], al: [.5 - 3.1 * k, 0, -.45], ar: [.5 - 3.1 * k, 0, .45], el: [-.3], er: [-.3], chest: [.1 - .25 * k, -.7 + 1.5 * k], head: [-.35 * k, .2 - .5 * k] }; },
@@ -124,7 +129,7 @@ export const LOOKS = {
   mate: { shirt: 0x8b4fa8, skin: 0xc68a5e, pants: 0xb9ad98, style: 'neat', trim: 0xffffff },
   a: { shirt: 0xe5a52a, skin: 0x8a5637, style: 'neat', trim: 0xffffff }, b: { shirt: 0x2c8a55, skin: 0xc68a5e, trim: 0xffffff },
   c: { shirt: 0xe26d8f, skin: 0xb0754c, style: 'bun', trim: 0xffffff }, d: { shirt: 0x3fa7b5, skin: 0xa56a44, cap: 0x23443a, trim: 0xffffff },
-  ria: { shirt: 0x9c1f48, trim: 0xf2c230, skin: 0xc68a5e, pants: 0x2b2440, hair: 0x2a1710, style: 'waves', shoe: 0xf2c230, glam: 1 }, kabir: { shirt: 0x2c8a55, trim: 0x1f6b3f, skin: 0xb97a50, pants: 0x20262e, style: 'neat', shoe: 0x5a3a22 },
+  ria: { shirt: 0x9c1f48, trim: 0xf2c230, skin: 0xd79c74, pants: 0x86183c, hair: 0x4f2012, shine: 0x86401f, style: 'waves', shoe: 0xf2c230, glam: 1 }, kabir: { shirt: 0x2c8a55, trim: 0x1f6b3f, skin: 0xb97a50, pants: 0x20262e, style: 'neat', shoe: 0x5a3a22 },
   driver: { shirt: 0xb8935a, skin: 0x8a5637, style: 'neat', trim: 0xa07c48, pants: 0x6b5638 },
 };
 export function updatePeople(dt) { lalit.update(dt); folk.forEach(p => p.update(dt)); }
