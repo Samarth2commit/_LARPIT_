@@ -8,6 +8,7 @@ import { axis, onPress, showPad } from '../input.js';
 import { RULES } from '../data.js';
 import { lalit } from '../people.js';
 import { sfx, dur } from '../audio.js';
+import { buzz } from '../haptics.js';
 import { tr } from '../lang.js';
 // a = direction in degrees, w = width. "good" proves he is near the ground, "bad" gives him away.
 const PLACES = [
@@ -40,7 +41,7 @@ export default function (ctx) {
   const seen = (deg, w, r) => { const q = rad(deg), near = Math.abs(((deg - yaw + 540) % 360) - 180) > 75; if (near) return 0; const e = [-1, 1].map(s => toScreen(v.set(Math.sin(q) * r + Math.cos(q) * s * w / 2, 2.4, -Math.cos(q) * r + Math.sin(q) * s * w / 2))[0]); return Math.max(0, Math.min(e[1], fx + fw) - Math.max(e[0], fx)) / Math.min(e[1] - e[0], fw); };
   const check = () => ({ bad: PLACES.some(p => p.bad && seen(p.a, p.w, R - 2) > .12) || seen(bus, 5, 10) > .12, good: PLACES.some(p => p.good && seen(p.a, p.w, R) > .7) });
   const shoot = async () => {
-    if (ctx.blocked || sent) return; sent = true; sfx('camera'); box2.classList.remove('flash'); void box2.offsetWidth; box2.classList.add('flash');
+    if (ctx.blocked || sent) return; sent = true; sfx('camera'); buzz('equip'); box2.classList.remove('flash'); void box2.offsetWidth; box2.classList.add('flash');
     const { bad, good } = check(), src = snap({ x: fx, y: fy, w: fw, h: fh }), kind = G.known ? 'k' : bad ? 'c' : good ? 'p' : 'r';
     // show exactly what is being sent, then Sam's answer to it
     const card = document.createElement('div'); card.className = 'print'; card.innerHTML = '<figure><img alt="The photo you took"><figcaption></figcaption></figure>'; card.querySelector('figcaption').textContent = tr('Sending to Sam…'); card.querySelector('img').src = src; L.append(card); const was = G.running; G.running = false; ctx.pause = true;
@@ -52,7 +53,7 @@ export default function (ctx) {
     if (!G.over) ctx.done();
   };
   btn.onclick = shoot; const off = onPress(c => c === 'Space' && document.activeElement !== btn && shoot());
-  const turn = d => (yaw = Math.max(-95, Math.min(108, yaw + d)));
+  const turn = d => { const was = Math.round(yaw / 9); yaw = Math.max(-95, Math.min(108, yaw + d)); if (Math.round(yaw / 9) !== was) buzz('step'); };      // clicks like a dial
   L.onpointerdown = e => { if (e.target.closest('button') || sent) return; drag = e.clientX; L.setPointerCapture(e.pointerId); };
   L.onpointermove = e => { if (drag === null || ctx.blocked || sent) return; turn((drag - e.clientX) * .16 * Math.max(1, 700 / W)); drag = e.clientX; };
   L.onpointerup = L.onpointercancel = () => (drag = null); showPad([]);
@@ -62,7 +63,7 @@ export default function (ctx) {
       t += dt; sway = Math.sin(t * 1.7) * 1.7; if (!ctx.blocked && !sent) { const [ax] = axis(); if (ax || edge) turn((ax || edge) * 62 * dt); }
       bus += dt * 30; if (bus > 180) bus -= 360; shuttle.rotation.y = -rad(bus); b.roll(dt * 5); ride.rotation.y = rad(t * 38 + 60); a.roll(dt * 5);
       const y = rad(yaw + sway), up = 1.75 + Math.sin(t * 13) * .012; look(0, up, 0, Math.sin(y) * 10, up + .85, -Math.cos(y) * 10); camera.updateMatrixWorld(true);
-      const c = check(), k = c.bad ? 'bad' : c.good ? 'good' : ''; if (box2.dataset.k !== k) { box2.dataset.k = k; box2.classList.toggle('bad', k === 'bad'); box2.classList.toggle('good', k === 'good'); tip.textContent = tr(G.known ? 'Any real photo is fine' : { bad: 'HOSTEL is in the photo!', good: 'Cricket ground. Send it!', '': 'Turn to find the cricket ground' }[k]); }
+      const c = check(), k = c.bad ? 'bad' : c.good ? 'good' : ''; if (box2.dataset.k !== k) { if (k === 'good') buzz('pick'); box2.dataset.k = k; box2.classList.toggle('bad', k === 'bad'); box2.classList.toggle('good', k === 'good'); tip.textContent = tr(G.known ? 'Any real photo is fine' : { bad: 'HOSTEL is in the photo!', good: 'Cricket ground. Send it!', '': 'Turn to find the cricket ground' }[k]); }
     }, destroy() { ctx.over = true; off(); closePhone(); L.onpointerdown = L.onpointermove = L.onpointerup = L.onpointercancel = null; },
   };
 }

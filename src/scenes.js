@@ -64,7 +64,7 @@ export async function wakeUp() {
   lalit.wear('pyjama'); const P = bedroom(), r = lalit.root, p = bedPhone(), w = wide(); lie(); P.blanket.position.set(-3.55, .82, -3.4); P.blanket.scale.set(1.05, 1.5, 1);
   const c = convo(5.4, [['sam', 'Lalit! Sab aa gaye. Kahan hai tu?!'], ['lalit', "Haan haan… I'm on the way, bhai…"], ['lalit', '10:30?! Mar gaya!']], .35), [, , shout] = c.L, up = shout.a - .15, hop = shout.b + .1, trip = hop + .75, land = trip + .42, rise = land + .8, go = rise + .45;
   await play(go + 1.7, 'The next morning. 10:30 AM.', (t, once) => {
-    if (t < 5.3) { const buzz = t > 2.7; if (buzz) { p.g.rotation.y = Math.sin(t * 60) * .12; p.g.position.y = .92 + Math.abs(Math.sin(t * 40)) * .03; p.lit.visible = Math.sin(t * 18) > -.4; } once('sn', .6, () => sfx('snore')); once('sn2', 1.9, () => sfx('snore')); once('b1', 2.7, () => { sfx('ring'); sfx('buzz'); caption('14 missed calls from Sam'); }); once('b2', 4, () => { sfx('ring'); sfx('buzz'); }); }
+    if (t < 5.3) { const rings = t > 2.7; if (rings) { p.g.rotation.y = Math.sin(t * 60) * .12; p.g.position.y = .92 + Math.abs(Math.sin(t * 40)) * .03; p.lit.visible = Math.sin(t * 18) > -.4; } once('sn', .6, () => sfx('snore')); once('sn2', 1.9, () => sfx('snore')); once('b1', 2.7, () => { sfx('ring'); sfx('buzz'); buzz('ring'); caption('14 missed calls from Sam'); }); once('b2', 4, () => { sfx('ring'); sfx('buzz'); buzz('ring'); }); }
     once('pick', 5, () => { lalit.play('callbed'); p.g.visible = false; caption(''); }); c.tick(t, once); P.blanket.scale.y = 1.5 + Math.sin(t * 2) * .06;
     if (t < up) {                                                                         // slow push in, then the phone, then his sleepy face
       if (t < 2.5) { const k = ease(part(t, 0, 2.5)); look(mixN(1.6, -1.6, k), mixN(4, 2.7, k), mixN(4.6, .9, k) * w, mixN(-1, -4, k), 1, -3.2); }
@@ -78,7 +78,7 @@ export async function wakeUp() {
     const x = t < trip ? mixN(-3.6, -2.5, ease(part(t, hop, trip))) : t < land ? mixN(-2.5, -2, part(t, trip, land)) : t < go ? -2 : mixN(-2, -4.4, ease(part(t, go, go + 1.7))), z = t < trip ? mixN(-3.25, -2.2, ease(part(t, hop, trip))) : t < land ? mixN(-2.2, -1.5, part(t, trip, land)) : t < go ? -1.5 : mixN(-1.5, 1, ease(part(t, go, go + 1.7)));
     const lift = t < trip ? mixN(.72, .3, part(t, hop, trip)) + Math.sin(part(t, hop, trip) * Math.PI) * .25 : t < land ? mixN(.3, .17, part(t, trip, land)) + Math.sin(part(t, trip, land) * Math.PI) * .12 : t < rise ? .17 : 0;
     once('trip', trip, () => { lalit.play('flop'); lalit.face('shock'); sfx('whoosh'); });
-    once('land', land, () => { shake(.55); sfx('thud'); puff(-1.6, .12, -.8, { n: 22, size: .17, speed: 3.2 }); caption('Thud.'); }); once('rise', rise, () => { lalit.play('scramble', .8); lalit.face('cross'); caption(''); });
+    once('land', land, () => { buzz('hit'); shake(.55); sfx('thud'); puff(-1.6, .12, -.8, { n: 22, size: .17, speed: 3.2 }); caption('Thud.'); }); once('rise', rise, () => { lalit.play('scramble', .8); lalit.face('cross'); caption(''); });
     once('go', go, () => { speak('Brush, kapde, bat, shoes… jaldi, jaldi!'); caption('Brush, kapde, bat, shoes… jaldi, jaldi!', 'lalit'); lalit.talk(1.6); lalit.play('scramble'); sfx('step'); });
     const fall = part(t, trip, land), bounce = t > land && t < land + .3 ? Math.sin(part(t, land, land + .3) * Math.PI) * .13 : 0, stand = ease(part(t, rise, go));
     r.rotation.set((t < trip ? 0 : t < rise ? fall * fall * Math.PI / 2 : (1 - stand) * Math.PI / 2), t < go ? .62 : mixN(.62, -.76, ease(part(t, go, go + .3))), 0, 'YXZ'); r.position.set(x, lift + bounce, z);
@@ -101,7 +101,7 @@ export async function toBathroom() {
   const quit = await play(3.1, '', (t, once) => {                                        // he grabs the handle, the door flies open, and we see the bathroom behind it
     const k = ease(part(t, 0, 1.05)), inn = ease(part(t, 1.55, 2.35)); r.position.set(mixN(mixN(2, -5, k), -7.9, inn), 0, mixN(2.7, DOOR.z, ease(part(t, 0, .9)))); r.rotation.y = mixN(-1.9, -Math.PI / 2, k);
     once('grab', 1.05, () => { lalit.play('point'); sfx('pop'); }); once('open', 1.3, () => { sfx('door'); lalit.play('scramble'); puff(-5.7, 1.3, 1.6, { c: 0xffffff, n: 8, size: .08 }); });
-    const open = back(part(t, 1.25, 1.7)), shut = ease(part(t, 2.45, 2.7)); P.door.rotation.y = -(open * 1.65) * (1 - shut); once('slam', 2.68, () => { sfx('thud'); shake(.22); puff(-5.6, .4, DOOR.z, { n: 14, size: .13, speed: 2.2 }); });
+    const open = back(part(t, 1.25, 1.7)), shut = ease(part(t, 2.45, 2.7)); P.door.rotation.y = -(open * 1.65) * (1 - shut); once('slam', 2.68, () => { buzz('hit'); sfx('thud'); shake(.22); puff(-5.6, .4, DOOR.z, { n: 14, size: .13, speed: 2.2 }); });
     if (step(t, 9) && (t < 1.05 || (t > 1.5 && t < 2.3))) { sfx('step'); puff(r.position.x, .07, r.position.z, { n: 3, size: .09 }); } const z = ease(part(t, .3, 1.5)); look(mixN(-.6, -2.2, z), mixN(2.1, 1.75, z), mixN(5, 2.1, z) * w, mixN(-1.8, -6.2, z), mixN(1.1, 1.2, z), 1.1);
   }); if (quit) return;
   const B = bathroom(); lalit.play('scramble'); lalit.face('shout');
@@ -192,7 +192,7 @@ export async function cricket() {
   await play(c2.end + 1.3, 'Finally. Cricket.', (t, once) => {
     c.tick(t, once); c2.tick(t, once); once('point', c.L[1].a - .1, () => { sam.play('point'); sam.face('cross'); });
     once('go', run, () => { caption(''); sam.play('run'); lalit.face('cross'); music('run'); }); if (t < rel) sam.root.position.z = mixN(6, 1, part(t, run, rel)); once('arm', rel - .3, () => sam.play('bowl'));
-    once('ball', rel, () => { red.visible = true; sfx('whoosh'); }); once('swing', hit - .12, () => lalit.play('swing')); once('hit', hit, () => { sfx('thud'); sfx('jump'); shake(.3); lalit.face('happy'); puff(0, .9, -9, { c: 0xffd257, n: 16, size: .1, speed: 3 }); });
+    once('ball', rel, () => { red.visible = true; sfx('whoosh'); }); once('swing', hit - .12, () => lalit.play('swing')); once('hit', hit, () => { buzz('hit'); sfx('thud'); sfx('jump'); shake(.3); lalit.face('happy'); puff(0, .9, -9, { c: 0xffd257, n: 16, size: .1, speed: 3 }); });
     if (t < hit) { const k = part(t, rel, hit); red.position.set(mixN(-.3, 0, k), k < .6 ? mixN(1.9, .09, (k / .6) ** 1.4) : mixN(.09, .85, (k - .6) / .4), mixN(.6, -9, k)); } else { const k = part(t, hit, hit + 2.1); red.position.set(mixN(0, 9, k), .85 + Math.sin(k * Math.PI * .86) * 12, mixN(-9, -27, k)); red.scale.setScalar(1 + k * 2.2); red.visible = k < 1; }
     once('six', hit + 1.9, () => { six.visible = true; caption('SIX!'); sfx('cheer'); sfx('win'); shake(.2); }); for (let i = 0; i < 9; i++) once('conf' + i, party - .3 + i * .28, () => puff((i % 3 - 1) * 2.2, 3.4, -9.6 + (i % 2), { c: [0xffd257, 0xd8402f, 0x3fa7b5, 0xffffff][i % 4], n: 10, size: .08, speed: 3, up: .8, life: 1.6, gravity: 2.4 }));
     once('party', party, () => { lalit.play('cheer'); sam.play('run'); sam.face('happy'); pals.forEach(p => { p.play('run'); p.face('happy'); }); sfx('cheer'); }); once('hug', party + 1, () => { [sam, ...pals].forEach(p => p.play('cheer')); });

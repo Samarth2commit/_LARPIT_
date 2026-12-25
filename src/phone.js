@@ -3,6 +3,7 @@ import { tr, getLang } from './lang.js';
 import { RULES, TRUTH, CAUGHT, BACKUP } from './data.js';
 import { sfx, speak, dur, preload } from './audio.js';
 import { faces, lalit } from './people.js';
+import { buzz } from './haptics.js';
 
 const $ = id => document.getElementById(id), chat = $('chat'), replies = $('replies'), phone = $('phone'), status = $('phoneStatus');
 export const wait = ms => new Promise(r => later(ms, r));
@@ -13,7 +14,7 @@ function bubble(who) {
   return d;
 }
 // The phone is off the screen until something happens. peek() shows it for a moment, for example after a photo.
-let closing; export function openPhone(buzz) { clearTimeout(closing); phone.inert = false; phone.classList.add('open'); down(); if (buzz) { phone.classList.add('buzz'); setTimeout(() => phone.classList.remove('buzz'), 700); } }
+let closing; export function openPhone(shaking) { if (shaking) buzz('msg'); clearTimeout(closing); phone.inert = false; phone.classList.add('open'); down(); if (shaking) { phone.classList.add('buzz'); setTimeout(() => phone.classList.remove('buzz'), 700); } }
 export function closePhone(ms = 0) { clearTimeout(closing); closing = setTimeout(() => { phone.classList.remove('open', 'buzz'); phone.inert = true; $('call').hidden = $('app').hidden = true; }, ms); }
 const down = () => (chat.scrollTop = chat.scrollHeight);
 export function say(text, who = 'sam') { bubble(who).prepend(tr(text)); down(); if (who === 'sam') sfx('msg'); if (who === 'me') { sfx('send'); lalit.talk(dur(text)); } speak(text); }
@@ -56,7 +57,7 @@ async function judge(reply, beat) {
 function ringing(video, name = 'Sam', img) {
   return new Promise(res => {
     const c = $('call'); c.className = video ? 'video' : ''; c.innerHTML = `<div><h3>${name}</h3><p>${tr(video ? 'Video call' : 'Calling')}…</p></div><img alt=""><button>${video ? '📹' : '📞'} ${tr('Answer')}</button>`; c.querySelector('img').src = img || faces[G.sus >= 40 ? 'angry' : 'cross'] || '';
-    c.hidden = false; sfx('ring'); const again = setInterval(() => sfx('ring'), 1500), stop = () => { clearInterval(again); c.hidden = true; res(); }; c.querySelector('button').onclick = stop; answer = stop;
+    let next; const ring = () => { sfx('ring'); buzz('ring'); next = later(1500, ring); }, stop = () => { next(); c.hidden = true; res(); }; c.querySelector('button').onclick = stop; answer = stop; c.hidden = false; ring();
   });
 }
 let answer = () => {};
@@ -83,7 +84,7 @@ export async function playBeat(beat) {
     suspect(r.sus); G.cut = Math.max(G.cut, r.cut);
     if (kind === 'p') { float('Sam believes you', 'good'); sfx('good'); }
     if (kind === 'r') { float('Risky: next task is 15% shorter', 'warn'); sfx('bad'); }
-    if (kind === 'c') { sfx('bad'); say('Caught lying. Try again.', 'note'); spend(r.cost, 'bad lie'); }
+    if (kind === 'c') { sfx('bad'); buzz('hit'); say('Caught lying. Try again.', 'note'); spend(r.cost, 'bad lie'); }
     if (G.sus >= 100) { await samTypes(CAUGHT); getCaught(); break; }
     if (kind !== 'c') { if (claim) G.claims.push({ at: timeText(), claim }); break; }
     opts = opts.filter(x => x !== o);
@@ -107,6 +108,6 @@ export async function chatWith({ name, face, call, lines, replies: list }) {
   for (;;) {
     G.running = true; const o = await choose(opts, false); G.running = false; await line(o.t, 'me'); await line(o.a, 'sam');
     if (o.k !== 'c') { sfx(o.k === 'p' ? 'good' : 'pop'); await wait(300); closePhone(); await wait(380); return { ...o, miss }; }
-    sfx('bad'); miss++; opts = opts.filter(x => x !== o);
+    sfx('bad'); buzz('hit'); miss++; opts = opts.filter(x => x !== o);
   }
 }

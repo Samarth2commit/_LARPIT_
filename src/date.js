@@ -22,7 +22,7 @@ function club() {
 async function chai() {
   const sam = club(), w = wide(), c = convo(1.2, [['sam', 'Kya over tha bhai! Chai meri taraf se.', sam], ['lalit', 'Aaj ka din perfect hai. Kuch bhoola toh nahi?']]), ring = c.end + .3, c2 = convo(ring + 1.5, [['lalit', 'Ria?! Arre… aaj toh DATE thi!'], ['sam', 'Kaun hai?', sam], ['lalit', 'Koi nahi! Woh… hostel warden.']]);
   await play(c2.end + .4, 'That evening. Chai Club, again.', (t, once) => {
-    c.tick(t, once); c2.tick(t, once); once('r1', ring, () => { sfx('ring'); lalit.play('phonesit'); r(); }); once('r2', ring + .9, () => sfx('ring')); once('sus', c2.L[1].a, () => sam.face('cross')); once('lie', c2.L[2].a, () => lalit.face('happy'));
+    c.tick(t, once); c2.tick(t, once); once('r1', ring, () => { sfx('ring'); buzz('ring'); lalit.play('phonesit'); r(); }); once('r2', ring + .9, () => sfx('ring')); once('sus', c2.L[1].a, () => sam.face('cross')); once('lie', c2.L[2].a, () => lalit.face('happy'));
     const k = ease(part(t, ring, ring + .5)), z = ease(part(t, 0, 2.5)); look(mixN(mixN(-2.5, .2, z), .5, k), mixN(mixN(2.8, 1.8, z), 1.45, k), mixN(mixN(7, 4.3, z), 2.5, k) * w, mixN(0, -.7, k), mixN(1.15, 1, k), mixN(-.8, 0, k));
   }); function r() { caption(''); lalit.face('shock'); }
 }
@@ -61,7 +61,7 @@ async function rushIn() {
 async function leaveHome() {
   bedroom(true); const w = wide(), r = lalit.root, step = (t, n) => Math.floor(t * n) !== Math.floor((t - .017) * n); lalit.wear('date'); lalit.play('mirror'); lalit.face('happy');
   const quit = await play(2.5, '', (t, once) => {                               // one last look, then he sees the time
-    r.position.set(mixN(-.4, 2.6, ease(part(t, 1.3, 2.5))), 0, mixN(.8, 6.6, ease(part(t, 1.3, 2.5)))); r.rotation.y = t < .8 ? -.35 + Math.sin(t * 5) * .15 : t < 1.3 ? .2 : .42; once('see', .8, () => { lalit.play('phone'); lalit.face('shock'); sfx('msg'); buzz('pick'); }); once('go', 1.3, () => { lalit.play('scramble'); lalit.face('shout'); sfx('whoosh'); });
+    r.position.set(mixN(-.4, 2.6, ease(part(t, 1.3, 2.5))), 0, mixN(.8, 6.6, ease(part(t, 1.3, 2.5)))); r.rotation.y = t < .8 ? -.35 + Math.sin(t * 5) * .15 : t < 1.3 ? .2 : .42; once('see', .8, () => { lalit.play('phone'); lalit.face('shock'); sfx('msg'); buzz('msg'); }); once('go', 1.3, () => { lalit.play('scramble'); lalit.face('shout'); sfx('whoosh'); });
     if (t > 1.3 && step(t, 9)) { sfx('step'); puff(r.position.x, .07, r.position.z, { n: 3, size: .09 }); } const z = ease(part(t, 0, 1.2)); look(mixN(-1.6, -.9, z), 1.8, mixN(4.4, 3.6, z) * w + part(t, 1.3, 2.5) * 1.5, mixN(-.4, 1.2, ease(part(t, 1.4, 2.4))), 1.1, .8);
   }); if (quit) return;
   const door = hostel(); lalit.wear('date'); lalit.face('cross'); r.visible = false; const pup = dog(); pup.position.set(3.4, 0, -1.6);

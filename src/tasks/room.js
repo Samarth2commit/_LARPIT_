@@ -6,7 +6,7 @@ import { bat } from '../props.js';
 import { lalit } from '../people.js';
 import { onPress, showPad, axis, isHeld } from '../input.js';
 import { sfx, speak, dur } from '../audio.js';
-import { buzz } from '../haptics.js';
+import { buzz, rumble } from '../haptics.js';
 import { later } from '../state.js';
 import { tr, setText } from '../lang.js';
 import { useKey } from '../glyphs.js';
@@ -71,7 +71,7 @@ export default function (ctx) {
     update(dt) {
       t += dt; busy -= dt; if (isHeld('KeyQ')) view.yaw = Math.max(-.8, view.yaw - dt * 1.6); if (isHeld('KeyE')) view.yaw = Math.min(.8, view.yaw + dt * 1.6);
       if (showT > 0 && (showT -= dt) <= 0) { shown.removeFromParent(); shown = null; lalit.play('idle'); }
-      const cur = spots.find(s => s.on); if (cur && !cur.did && busy < .35) reveal(cur); if (cur && busy <= 0) cur.on = false;
+      const cur = spots.find(s => s.on); if (cur && busy > .35) rumble(.45); if (cur && !cur.did && busy < .35) reveal(cur); if (cur && busy <= 0) cur.on = false;
       for (const s of spots) { s.k += ((s.on ? 1 : 0) - s.k) * Math.min(1, dt * 9); const hint = s.item >= 0 && !s.seen && t % 2.6 < .55 ? Math.sin((t % 2.6) / .55 * Math.PI) * .13 : 0; s.open(P, Math.max(s.k, hint), t); }      // a place that hides something twitches now and then
       P.mate.scale.y = 1 + Math.sin(t * 1.8) * .05;
       if (mode === 'room' && busy <= 0) {

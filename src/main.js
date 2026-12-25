@@ -48,7 +48,7 @@ addEventListener('keydown', e => {
 // A message from Sam slides in during a task. The game never stops: answer it, or Sam gets more suspicious.
 let unspam = () => {};
 function spam(ask) {                                                        // ask: a message from Ria on the evening of the date
-  unspam(); const s = $('spam'), back = ask?.[2] || 'Coming bro!', m = ask?.[1] || G.nextQ || SPAM[Math.floor(Math.random() * SPAM.length)]; G.nextQ = ''; s.hidden = false; sfx('buzz');
+  unspam(); const s = $('spam'), back = ask?.[2] || 'Coming bro!', m = ask?.[1] || G.nextQ || SPAM[Math.floor(Math.random() * SPAM.length)]; G.nextQ = ''; s.hidden = false; sfx('buzz'); buzz('msg');
   s.innerHTML = '<img alt=""><p></p><button></button><i style="animation-duration:6s"></i>'; s.querySelector('img').src = faces[ask?.[3] || 'angry'] || ''; setText(s.querySelector('p'), m); if (ask) s.querySelector('button').textContent = tr(back) + tr(' (R)'); else setText(s.querySelector('button'), 'Coming bro! (R)'); say(m);
   const close = () => { stop(); off(); s.hidden = true; unspam = () => {}; }, reply = () => { close(); say(back, 'me'); }, off = onPress(c => c === 'KeyR' && reply());
   const stop = later(6000, () => { close(); if (ask) { G.date.missed++; float('You ignored Ria', 'warn'); return; } suspect(RULES.ignore); float('You ignored Sam', 'warn'); }); s.querySelector('button').onclick = reply; unspam = close;

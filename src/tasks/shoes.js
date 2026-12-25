@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { box, ball, cyl, ring, ext, group, live, bake, still, newWorld, look, camera, toScreen, pointer, puff, glow } from '../stage.js';
 import { lalit } from '../people.js';
 import { sfx } from '../audio.js';
+import { buzz, rumble } from '../haptics.js';
 import { tr } from '../lang.js';
 export default function (ctx) {
   newWorld({ top: '#ffe2ad', low: '#e0a35e', fog: false }); lalit.root.visible = false; const tall = camera.aspect < 1;
@@ -30,11 +31,11 @@ export default function (ctx) {
   const onDown = e => {
     if (ctx.blocked) return; down = true; last = pointer(e); if (e.isTrusted) L.setPointerCapture?.(e.pointerId); if (!clean()) return;
     let best = -1, d = 40; holes.forEach((h, i) => { const s = toScreen(h), q = Math.hypot(s[0] - last[0], s[1] - last[1]); if (q < d) { d = q; best = i; } }); if (best < 0) return;
-    if (best === next) { next++; sfx('pick'); lace(); if (next === 6) ctx.done(); } else if (best > next) { next = Math.max(0, next - 1); lace(); sfx('trip'); ctx.float('Wrong hole! One came undone', 'warn'); }
+    if (best === next) { next++; sfx('pick'); buzz('pick'); lace(); if (next === 6) ctx.done(); } else if (best > next) { next = Math.max(0, next - 1); lace(); sfx('trip'); buzz('hit'); ctx.float('Wrong hole! One came undone', 'warn'); }
   };
   const onMove = e => {
     if (!down || ctx.blocked) return; const p = pointer(e), d = Math.hypot(p[0] - last[0], p[1] - last[1]), k = Math.min(L.clientWidth / 760, L.clientHeight / 560); last = p;
-    for (const m of mud) if (m.hp > 0) { const s = toScreen(m.g.position); if (Math.hypot(s[0] - p[0], s[1] - p[1]) < 50 * k + 12) { m.hp -= d / k / 260; m.g.scale.setScalar(Math.max(.01, .35 + m.hp * .65)); if ((spot += d) > 60) { spot = 0; sfx('brush'); puff(m.g.position.x, m.g.position.y, m.g.position.z + .1, { c: 0x6b4726, n: 3, size: .05, speed: 1.4, gravity: 5 }); } if (m.hp <= 0) { m.g.visible = false; sfx('pop'); } } }
+    for (const m of mud) if (m.hp > 0) { const s = toScreen(m.g.position); if (Math.hypot(s[0] - p[0], s[1] - p[1]) < 50 * k + 12) { m.hp -= d / k / 260; rumble(.35 + (1 - m.hp) * .3); m.g.scale.setScalar(Math.max(.01, .35 + m.hp * .65)); if ((spot += d) > 60) { spot = 0; sfx('brush'); puff(m.g.position.x, m.g.position.y, m.g.position.z + .1, { c: 0x6b4726, n: 3, size: .05, speed: 1.4, gravity: 5 }); } if (m.hp <= 0) { m.g.visible = false; sfx('pop'); buzz('pick'); } } }
   };
   const onUp = () => (down = false);
   L.addEventListener('pointerdown', onDown); L.addEventListener('pointermove', onMove); L.addEventListener('pointerup', onUp); L.addEventListener('pointercancel', onUp);

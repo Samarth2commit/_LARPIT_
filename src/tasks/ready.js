@@ -57,7 +57,7 @@ function room(ctx, st, start) {
     free: true, get peek() { const s = near(); return { x: r.position.x, z: r.position.z, near: s && (s.job || s.n), to: places.filter(s => usable(s) && ready(s) && (s.job || s.i === st.prize)).map(s => [s.job || 'shirt', s.x, s.z]) }; },
     update(dt) {
       t += dt; busy -= dt; if (isHeld('KeyQ')) view.yaw = Math.max(-.8, view.yaw - dt * 1.6); if (isHeld('KeyE')) view.yaw = Math.min(.8, view.yaw + dt * 1.6);
-      if (on && busy <= 0) { const s = on; on = null; reveal(s); } else if (held3 && busy <= 0) { held3.removeFromParent(); held3 = null; ctx.float('Now iron it', 'good'); lalit.play('idle'); }
+      if (on) rumble(.45); if (on && busy <= 0) { const s = on; on = null; reveal(s); } else if (held3 && busy <= 0) { held3.removeFromParent(); held3 = null; ctx.float('Now iron it', 'good'); lalit.play('idle'); }
       for (const s of spots) { s.k += ((s === on ? 1 : 0) - s.k) * Math.min(1, dt * 9); const peek = s.i === st.prize && !D.has('shirt') && t % 2.4 < .5 ? Math.sin((t % 2.4) / .5 * Math.PI) * .13 : 0; s.open(P, Math.max(s.k, peek), t); }          // the right place twitches now and then
       P.mate.scale.y = 1 + Math.sin(t * 1.8) * .05; arrows.forEach((g, i) => { g.visible = usable(STATIONS[i]) && ready(STATIONS[i]); g.position.y = STATIONS[i].y + .5 + Math.sin(t * 4) * .08; g.rotation.y = t * 2; });
       if (busy <= 0 && !over) {

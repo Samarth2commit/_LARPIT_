@@ -2,11 +2,12 @@
 import { openPhone, closePhone, wait } from './phone.js';
 import { sfx, speak, dur } from './audio.js';
 import { lalit } from './people.js';
+import { buzz } from './haptics.js';
 import { G } from './state.js';
 import { tr } from './lang.js';
 const app = document.getElementById('app');
 const show = (map, body) => { app.innerHTML = `<header>JaldiAuto</header><div class="map">${map}</div><section>${body}</section>`; };
-const tap = () => new Promise(r => { app.onclick = e => { const b = e.target.closest('button[data-k]'); if (!b || b.disabled) return; sfx('pop'); app.onclick = null; r(b.dataset.k); }; });
+const tap = () => new Promise(r => { app.onclick = e => { const b = e.target.closest('button[data-k]'); if (!b || b.disabled) return; sfx('pop'); buzz('step'); app.onclick = null; r(b.dataset.k); }; });
 const HERE = '<b style="left:10%;top:66%">' + '📍</b>', GROUND = '<b style="right:8%;top:14%">Cricket Ground</b>';
 const say = async (text, me) => { if (me) lalit.talk(dur(text)); speak(text); await wait(dur(text) * 1000 + 150); };
 export async function bookAuto() {
@@ -20,12 +21,12 @@ export async function bookAuto() {
     if (!tries) {
       show(HERE + GROUND, `<h3>${tr('Raju cancelled the ride')}</h3><p>${tr('Reason: "Too much traffic there"')}</p><button class="main" data-k="again">${tr('Try again')}</button>`); sfx('bad'); lalit.face('shock'); say('Driver cancelled? Seriously?!', true); await tap(); continue;
     }
-    show(HERE + GROUND, `<h3>${tr('Shankar is calling…')}</h3><p>${tr('Haan bhaiya, cash ya online?')}</p><button data-k="cash">Cash!</button><button data-k="online">Online</button>`); sfx('ring'); speak('Haan bhaiya, cash ya online?');
+    show(HERE + GROUND, `<h3>${tr('Shankar is calling…')}</h3><p>${tr('Haan bhaiya, cash ya online?')}</p><button data-k="cash">Cash!</button><button data-k="online">Online</button>`); sfx('ring'); buzz('ring'); speak('Haan bhaiya, cash ya online?');
     if (await tap() === 'cash') { lalit.face('happy'); await say('Cash! Bas jaldi aao!', true); break; }
     show(HERE + GROUND, `<h3>${tr('Shankar cancelled the ride')}</h3><button class="main" data-k="again">${tr('Try again')}</button>`); sfx('bad'); speak('Online? Phir rehne do.'); await tap();
   }
   if (!over()) {                                                                            // 3. he is coming
-    show(HERE + GROUND + '<i style="left:76%;top:20%">🛺</i>', `<h3>${tr('Shankar is on the way')}</h3><p>Cash ₹60</p>`); sfx('good'); speak('Theek hai, aa raha hoon.'); setTimeout(() => { const i = app.querySelector('i'); if (i) Object.assign(i.style, { left: '13%', top: '50%' }); }, 60); await wait(1900);
+    show(HERE + GROUND + '<i style="left:76%;top:20%">🛺</i>', `<h3>${tr('Shankar is on the way')}</h3><p>Cash ₹60</p>`); sfx('good'); buzz('equip'); speak('Theek hai, aa raha hoon.'); setTimeout(() => { const i = app.querySelector('i'); if (i) Object.assign(i.style, { left: '13%', top: '50%' }); }, 60); await wait(1900);
   }
   closePhone(); await wait(250);
 }
