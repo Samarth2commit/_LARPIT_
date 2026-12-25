@@ -1,17 +1,25 @@
-// Controller support. Turns a standard gamepad (Xbox, PlayStation) into the same key events the keyboard sends, so no task needs its own controller code.
+// Controller support. Turns a standard gamepad (Xbox, PlayStation, Nintendo, Steam and others) into the same key events the keyboard sends, so no task needs its own controller code.
 // In a menu, a card or the phone it moves the focus instead. A task can say: free (the stick moves in any direction, through axis()) or cursor (the stick moves a pointer).
 import { G, float } from './state.js';
 import { held, stick } from './input.js';
+import { tr } from './lang.js';
+import { identify, useGlyphs } from './glyphs.js';
 const DEAD = .15, FLICK = .5;                                                // walking and aiming start at DEAD. Single steps need FLICK, or the stick springing back would count as a step the other way
 const $ = id => document.getElementById(id), DIRS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
 const KEYS = { 0: 'Space', 1: 'Escape', 2: 'KeyR', 3: 'KeyC', 4: 'KeyQ', 5: 'KeyE', 9: 'KeyP' };          // A, B, X, Y, LB, RB, Start
 const pads = () => { try { return [...navigator.getGamepads()].filter(p => p?.connected && p.mapping === 'standard'); } catch { return []; } };      // not every browser has it, and some block it
 export const padOn = () => pads().length > 0;
-export const padInUse = () => used ? pads().find(p => p.index === last) || pads()[0] : undefined;
-const down = new Map(), keys = new Set(); let used = false, last = 0, dirs = [], uiDir = '', cur = null, press = false;
+export const padInUse = () => (used ? pads().find(p => p.index === last) || pads()[0] : undefined);
+const down = new Map(), keys = new Set(); let used = false, last = 0, shown = -1, dirs = [], uiDir = '', cur = null, press = false;
 const key = (type, code) => dispatchEvent(new KeyboardEvent(type, { code, cancelable: true }));
 const hold = c => { keys.add(c); key('keydown', c); }, drop = c => { if (keys.delete(c)) key('keyup', c); };
-const use = on => { if (used !== on) { used = on; document.body.classList.toggle('pad', on); } };
+const listeners = new Set(); export const onPadChange = f => listeners.add(f);       // told when the player changes between controller and keys, so what is on the screen can be drawn again
+const use = on => { const was = used; used = on; document.body.classList.toggle('pad', on); if (useGlyphs(on, padInUse()?.id) || was !== on) listeners.forEach(f => f(on)); };
+// The notice at the top: which controller, and its main buttons, as consoles do
+let gone; function toast(id, connected) {
+  const { family, name } = identify(id), t = $('padToast'); clearTimeout(gone); t.className = family + (connected ? '' : ' off'); t.innerHTML = `<svg viewBox="0 0 64 44" aria-hidden="true"><path d="M18 6h28c9 0 14 9 16 22 1 9-2 13-7 13-6 0-8-10-14-10H23c-6 0-8 10-14 10-5 0-8-4-7-13C4 15 9 6 18 6z"/><circle cx="20" cy="18" r="5"/><circle cx="45" cy="13" r="2.4"/><circle cx="45" cy="23" r="2.4"/><circle cx="40" cy="18" r="2.4"/><circle cx="50" cy="18" r="2.4"/></svg><div><b></b><span></span></div>`;
+  t.querySelector('b').textContent = name; t.querySelector('span').textContent = tr(connected ? 'Controller connected' : 'Controller disconnected'); t.hidden = false; gone = setTimeout(() => (t.hidden = true), 3600);
+}
 for (const n of ['keydown', 'pointerdown']) addEventListener(n, e => e.isTrusted && use(false), true);
 
 // The buttons the player can choose from now, or null when the game itself has the controls
@@ -55,7 +63,7 @@ export function pollPad(dt, task) {
   for (const p of all) { const [a = 0, b = 0] = p.axes; if (Math.hypot(a, b) > Math.hypot(x, y)) { x = a; y = b; } }
   if (Math.hypot(x, y) < DEAD) x = y = 0;
   for (const p of all) if (p.buttons.some(b => b.pressed) || Math.hypot(p.axes[0], p.axes[1]) >= DEAD) last = p.index;
-  if (x || y || cross.includes(true) || Object.keys(KEYS).some(on)) use(true);
+  if (x || y || cross.includes(true) || Object.keys(KEYS).some(on)) { if (!used || shown !== last) { shown = last; use(true); } }
   const list = choices(), pointing = !list && task?.cursor, free = !list && task?.free, dir = free ? direction(cross, 0, 0) : direction(cross, x, y), before = document.activeElement;
   stick[0] = free ? x : 0; stick[1] = free ? -y : 0;
   if (list) navigate(list, dir[0] || ''); else uiDir = '';
@@ -73,7 +81,7 @@ export function pollPad(dt, task) {
   if (!G.paused && !list) keys.forEach(c => held.add(c));                    // like a key that repeats: still held after a scene change
 }
 // onLost: what the game does when the controller in use disappears
-export function watchPads(onLost) {
-  addEventListener('gamepadconnected', e => { if (e.gamepad.mapping === 'standard') float('Controller connected', 'good'); });
-  addEventListener('gamepaddisconnected', e => { if (e.gamepad.mapping !== 'standard') return; release(); float('Controller disconnected', 'warn'); if (used && !padOn()) { use(false); onLost(); } });
+export function watchPads(onLost, hello = () => {}) {
+  addEventListener('gamepadconnected', e => { if (e.gamepad.mapping !== 'standard') return float('This controller is not supported by your browser', 'warn'); last = e.gamepad.index; shown = last; use(true); toast(e.gamepad.id, true); hello(); });
+  addEventListener('gamepaddisconnected', e => { if (e.gamepad.mapping !== 'standard') return; release(); toast(e.gamepad.id, false); if (used && !padOn()) { use(false); onLost(); } });
 }

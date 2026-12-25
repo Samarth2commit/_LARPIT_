@@ -9,6 +9,7 @@ import { sfx, speak, dur } from '../audio.js';
 import { buzz } from '../haptics.js';
 import { later } from '../state.js';
 import { tr, setText } from '../lang.js';
+import { useKey } from '../glyphs.js';
 // x, z = where he stands. fx, fz = what he looks at. open = how the place moves, k goes from 0 to 1
 export const SPOTS = [
   { n: 'Bed', x: -3.5, z: -2.05, fx: -3.6, fz: -3.4, y: .9, open: (P, k) => { P.blanket.position.y = .72 + k * .75; P.blanket.rotation.x = -k * .7; P.pillow.rotation.z = k * .6; } },
@@ -92,7 +93,7 @@ export default function (ctx) {
       const e = o, q = v.set(cam[0], tall ? 7.4 : 5.5, cam[1] + (tall ? 7.6 : 7.1)); lookO(q.x, q.y, q.z, cam[0], .75, cam[1] - .5);
       if (e > 0) { const p = camera.position.clone(), dir = new THREE.Vector3(cam[0], .75, cam[1] - .5); p.lerp(new THREE.Vector3(3.6, 2.15, tall ? .6 : -.55), e); dir.lerp(new THREE.Vector3(3.6, 1.95, -4), e); look(p.x, p.y, p.z, dir.x, dir.y, dir.z); }
       camera.updateMatrixWorld(true); const s = mode === 'room' && busy <= 0 ? near() : null; mark.visible = !!goal; if (goal) mark.position.set(goal.x, .04, goal.z);
-      tag.hidden = !s && !(mode === 'closet' && open === 1); if (s) { const p = toScreen(v.set(s.fx, s.y + .55, s.fz)); tag.style.left = p[0] + 'px'; tag.style.top = Math.max(150, p[1]) + 'px'; const h = `<kbd>Space</kbd>${tr(s.closet ? 'Open' : 'Search')}: ${tr(s.n)}`; if (tag.dataset.h !== h) tag.innerHTML = tag.dataset.h = h; }
+      tag.hidden = !s && !(mode === 'closet' && open === 1); if (s) { const p = toScreen(v.set(s.fx, s.y + .55, s.fz)); tag.style.left = p[0] + 'px'; tag.style.top = Math.max(150, p[1]) + 'px'; const h = `${useKey()}${tr(s.closet ? 'Open' : 'Search')}: ${tr(s.n)}`; if (tag.dataset.h !== h) tag.innerHTML = tag.dataset.h = h; }
       else if (!tag.hidden) { tag.style.left = '50%'; tag.style.top = '96px'; const h = tr('Find: blue jersey, number 5'); tag.style.top = '165px'; if (tag.dataset.h !== h) tag.innerHTML = tag.dataset.h = h; }
     },
     destroy() { off(); L.onpointerup = null; shiftable(false); shown?.removeFromParent(); r.visible = true; lalit.wear('kit'); },

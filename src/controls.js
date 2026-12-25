@@ -1,7 +1,7 @@
 // "Which button does what": drawn as keys. Shown before a mission the first time, and always in the pause menu.
 import { tr } from './lang.js';
 import { DATE_TASKS } from './data.js';
-import { padOn } from './gamepad.js';
+import { padShown, glyphFor, glyphHtml, padText } from './glyphs.js';
 const LR = [['←', 'ArrowLeft KeyA', 'Left'], ['→', 'ArrowRight KeyD', 'Right']], ALL = [...LR, ['↑', 'ArrowUp KeyW', 'Up'], ['↓', 'ArrowDown KeyS', 'Down']], SPACE = [['Space', 'Space']];
 const HOW = {
   brush: [[SPACE, 'Hold, let go in the green'], [LR, 'Scrub: left, right, left, right'], [SPACE, 'Rinse, 3 times']],
@@ -19,8 +19,13 @@ const HOW = {
 const PAD = { brush: 'Controller: hold and tap A · scrub with the left stick or D-pad', room: 'Controller: left stick or D-pad to move · A to search · LB and RB turn the camera', shoes: 'Controller: left stick moves the pointer · hold A to rub · A for the holes', road: 'Controller: left stick or D-pad, one step each', photo: 'Controller: left stick or D-pad to aim · A to send', ready: 'Controller: left stick or D-pad to move, soap, comb and iron · A to use, scoop and spray', flowers: 'Controller: left stick or D-pad to look · A to choose', dash: 'Controller: hold right to sprint · A to jump · B to slide · Y for the camera', cobbler: 'Controller: A to hammer', run: 'Controller: hold right to sprint · A to jump · B to slide · Y for the camera' };
 const COMMON = [[[['R', 'KeyR']], 'Answer Sam'], [[['P', 'KeyP']], 'Pause']];
 export function capsFor(id) {
+  if (padShown()) {                                                       // on a controller: its own buttons, in its own colours
+    const one = codes => { const c = codes.split(' ')[0]; return glyphFor(c) === undefined ? '' : glyphHtml(glyphFor(c)); }, list = [...(HOW[id] || []), ...(DATE_TASKS[id]?.ask ? [[[['R', 'KeyR']], 'Answer Ria']] : DATE_TASKS[id] ? [] : COMMON.slice(0, 1)), COMMON[1]].filter(([keys]) => !/Mouse|Drag/.test(keys[0][1]));
+    const slide = /^(run)$/.test(id);
+    return `<ul class="caps">${list.map(([keys, what]) => `<li><span>${/Arrow/.test(keys[0][1]) ? (slide && /Down/.test(keys[0][1]) ? glyphHtml(1) : '<kbd class="btn wide">🕹</kbd><kbd class="btn wide">✚</kbd>') : keys.map(k => one(k[1])).join('')}</span><em>${tr(what)}</em></li>`).join('')}</ul>${id ? `<p class="try">${padText(tr(PAD[id]))}</p>` : ''}`;
+  }
   const row = ([keys, what]) => `<li><span>${keys.map(([k, codes, name]) => `<kbd data-codes="${codes}">${tr(k)}${name ? `<small>${tr(name)}</small>` : ''}</kbd>`).join('')}</span><em>${tr(what)}</em></li>`;
-  const touch = matchMedia('(pointer:coarse)').matches; return `<ul class="caps">${[...(HOW[id] || []), ...(DATE_TASKS[id]?.ask ? [[[['R', 'KeyR']], 'Answer Ria']] : DATE_TASKS[id] ? [] : COMMON.slice(0, 1)), COMMON[1]].map(row).join('')}</ul>${id ? `<p class="try">${tr(padOn() ? PAD[id] : touch ? 'Use the buttons at the bottom of the screen.' : 'Press the keys to try them.')}</p>` : ''}`;
+  const touch = matchMedia('(pointer:coarse)').matches; return `<ul class="caps">${[...(HOW[id] || []), ...(DATE_TASKS[id]?.ask ? [[[['R', 'KeyR']], 'Answer Ria']] : DATE_TASKS[id] ? [] : COMMON.slice(0, 1)), COMMON[1]].map(row).join('')}</ul>${id ? `<p class="try">${tr(touch ? 'Use the buttons at the bottom of the screen.' : 'Press the keys to try them.')}</p>` : ''}`;
 }
 // Keys on the card light up when they are pressed. Enter starts the mission.
 export function lightCaps() {

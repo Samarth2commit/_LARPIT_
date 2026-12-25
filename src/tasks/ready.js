@@ -10,6 +10,7 @@ import { sfx, speak, dur } from '../audio.js';
 import { buzz, rumble } from '../haptics.js';
 import { later, award } from '../state.js';
 import { tr, setText } from '../lang.js';
+import { useKey } from '../glyphs.js';
 const NAVY = 0x1b3358, hint = t => setText(document.getElementById('hint'), t), HOME = 'Move: arrows or click · Space: use what is near';
 const JOBS = [['face', '🧼'], ['hair', '💇'], ['shirt', '👔'], ['iron', '🔥'], ['perfume', '✨']];
 // Where the jobs are. need = what must be done before. x, z = where he stands, fx, fz = what he looks at
@@ -69,7 +70,7 @@ function room(ctx, st, start) {
       let d = face - r.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); r.rotation.y += d * Math.min(1, dt * 14);
       cam[0] += (r.position.x * (tall ? .95 : .6) - cam[0]) * Math.min(1, dt * 4); cam[1] += (r.position.z * (tall ? .7 : .45) - cam[1]) * Math.min(1, dt * 4); lookO(cam[0], tall ? 7.4 : 5.5, cam[1] + (tall ? 7.6 : 7.1), cam[0], .75, cam[1] - .5); camera.updateMatrixWorld(true);
       const s = busy <= 0 && !over ? near() : null; mark.visible = !!goal; if (goal) mark.position.set(goal.x, .04, goal.z); tag.hidden = !s;
-      if (s) { const p = toScreen(v.set(s.fx, s.y + .55, s.fz)), half = tag.offsetWidth / 2 + 6; tag.style.left = Math.max(half, Math.min(L.clientWidth - half, p[0])) + 'px'; tag.style.top = Math.max(150, p[1]) + 'px'; const h = `<kbd>${tr('Space')}</kbd>${s.job ? tr(s.n) : `${tr('Search')}: ${tr(s.n)}`}`; if (tag.dataset.h !== h) tag.innerHTML = tag.dataset.h = h; }
+      if (s) { const p = toScreen(v.set(s.fx, s.y + .55, s.fz)), half = tag.offsetWidth / 2 + 6; tag.style.left = Math.max(half, Math.min(L.clientWidth - half, p[0])) + 'px'; tag.style.top = Math.max(150, p[1]) + 'px'; const h = `${useKey()}${s.job ? tr(s.n) : `${tr('Search')}: ${tr(s.n)}`}`; if (tag.dataset.h !== h) tag.innerHTML = tag.dataset.h = h; }
     }, destroy() { off(); L.onpointerup = null; shiftable(false); dirty.remove(); held3?.removeFromParent(); },
   };
 }

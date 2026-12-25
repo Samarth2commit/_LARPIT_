@@ -7,7 +7,7 @@ import { bookAuto } from './booking.js';
 import { render, stageUpdate, stats } from './stage.js';
 import { lalit, updatePeople, takePortraits, faces } from './people.js';
 import { showPad, onPress, held } from './input.js';
-import { pollPad, watchPads } from './gamepad.js';
+import { pollPad, watchPads, onPadChange } from './gamepad.js';
 import { buzz, rumbleTick } from './haptics.js';
 import { startAudio, sfx, music, hurry, ambience, audioTick, dur, preload, freeze } from './audio.js';
 import * as S from './scenes.js';
@@ -25,9 +25,9 @@ function frame(now) {
   runJobs(dt); tick(dt); active?.step(dt); S.sceneUpdate?.(dt); rumbleTick(); updatePeople(dt); stageUpdate(dt); audioTick(dt); drawHud(); render(); requestAnimationFrame(frame);
 }
 // Shows a card and waits for a button. Resolves with the number of the button: 0 is the main one.
-function card(html, buttons, cls = '', focus = true) {
-  const c = $('card'); c.className = cls; c.innerHTML = html; c.hidden = false;
-  return new Promise(r => [].concat(buttons).forEach((t, i) => { const b = document.createElement('button'); setText(b, t); if (i) b.className = 'second'; c.append(b); b.onclick = () => { startAudio(); c.hidden = true; r(i); }; if (!i && focus) b.focus({ preventScroll: true }); }));
+function card(html, buttons, cls = '', focus = true, redraw = null) {
+  const c = $('card'); c.className = cls; c.innerHTML = html; c.hidden = false; redrawHow = redraw;
+  return new Promise(r => [].concat(buttons).forEach((t, i) => { const b = document.createElement('button'); setText(b, t); if (i) b.className = 'second'; c.append(b); b.onclick = () => { startAudio(); c.hidden = true; redrawHow = null; r(i); }; if (!i && focus) b.focus({ preventScroll: true }); }));
 }
 const langButtons = () => `<div class="lang" role="group" aria-label="Language">${[['hi', 'Hinglish'], ['en', 'English']].map(([k, n]) => `<button data-lang="${k}" aria-pressed="${getLang() === k}">${n}</button>`).join('')}</div>`;
 document.addEventListener('click', e => { const l = e.target.dataset?.lang; if (!l) return; setLang(l); document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === l))); if (G.paused) menu(); });
@@ -39,7 +39,8 @@ function menu() {
   const first = add('Resume', () => pause(false)); if (active) add('Restart mission', () => { const a = active; pause(false); a.ctx.retry(); }, 'second'); m.hidden = false; first.focus({ preventScroll: true });
 }
 function pause(on) { if (on === G.paused || (on && $('pause').hidden)) return; G.paused = on; freeze(on); held.clear(); $('stage').classList.toggle('paused', on); if (on) menu(); else { $('menu').hidden = true; document.activeElement?.blur(); } }
-$('pause').onclick = () => pause(!G.paused); watchPads(() => pause(true));
+$('pause').onclick = () => pause(!G.paused); watchPads(() => pause(true), () => buzz('hello'));
+let redrawHow = null; onPadChange(() => { if (G.paused) menu(); redrawHow?.(); });      // the key guide on the screen follows the device in the player's hand
 addEventListener('keydown', e => {
   if (/INPUT|TEXTAREA/.test(e.target.tagName) || e.repeat) return;
   if (e.code === 'KeyP' || (e.code === 'Escape' && (G.paused || !S.sceneUpdate))) { e.preventDefault(); e.stopImmediatePropagation(); pause(!G.paused); }
@@ -48,14 +49,14 @@ addEventListener('keydown', e => {
 let unspam = () => {};
 function spam(ask) {                                                        // ask: a message from Ria on the evening of the date
   unspam(); const s = $('spam'), back = ask?.[2] || 'Coming bro!', m = ask?.[1] || G.nextQ || SPAM[Math.floor(Math.random() * SPAM.length)]; G.nextQ = ''; s.hidden = false; sfx('buzz');
-  s.innerHTML = '<img alt=""><p></p><button></button><i style="animation-duration:6s"></i>'; s.querySelector('img').src = faces[ask?.[3] || 'angry'] || ''; setText(s.querySelector('p'), m); if (ask) s.querySelector('button').textContent = tr(back) + ' (R)'; else setText(s.querySelector('button'), 'Coming bro! (R)'); say(m);
+  s.innerHTML = '<img alt=""><p></p><button></button><i style="animation-duration:6s"></i>'; s.querySelector('img').src = faces[ask?.[3] || 'angry'] || ''; setText(s.querySelector('p'), m); if (ask) s.querySelector('button').textContent = tr(back) + tr(' (R)'); else setText(s.querySelector('button'), 'Coming bro! (R)'); say(m);
   const close = () => { stop(); off(); s.hidden = true; unspam = () => {}; }, reply = () => { close(); say(back, 'me'); }, off = onPress(c => c === 'KeyR' && reply());
   const stop = later(6000, () => { close(); if (ask) { G.date.missed++; float('You ignored Ria', 'warn'); return; } suspect(RULES.ignore); float('You ignored Sam', 'warn'); }); s.querySelector('button').onclick = reply; unspam = close;
 }
 // Out of time: the mission starts again, with the clock and Sam's suspicion as they were when it began.
 async function playTask(task, n) {
   const start = { clock: G.clock, sus: G.sus, caught: G.caught, known: G.known, quiet: G.quiet }, day = G.date && { ...G.date, pts: { ...G.date.pts } }, limit = task.limit * (1 - G.cut); G.cut = 0;
-  if (!seen(task.id)) { G.running = false; const off = lightCaps(); await card(`<h2>${tr(task.verb)}</h2>${capsFor(task.id)}`, 'Start', 'how', false); off(); markSeen(task.id); }
+  if (!seen(task.id)) { G.running = false; const off = lightCaps(); await card(`<h2>${tr(task.verb)}</h2><div id="guide">${capsFor(task.id)}</div>`, 'Start', 'how', false, () => ($('guide').innerHTML = capsFor(task.id))); off(); markSeen(task.id); }
   for (;;) {
     G.running = true; let how = await attempt(task, n, limit); if (how === 'won' || G.over) return;
     if (how === 'late') { G.running = false; sfx('lose'); how = await card(`<h2>${tr("Time's up!")}</h2><p>${tr('The mission starts again from the beginning.')}</p>`, ['Try again', 'Skip it, go anyway'], 'fail') ? 'skip' : 'retry'; }

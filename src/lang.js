@@ -1,9 +1,12 @@
 // Hinglish or English. The code always uses the first text below as the name of a line; tr() gives what the player reads.
 let lang = 'hi'; try { lang = localStorage.getItem('larpit-lang') === 'en' ? 'en' : 'hi'; } catch { /* storage blocked: Hinglish */ }
 export const getLang = () => lang;
-export const tr = t => (lang === 'en' ? EN[t] : HI[t]) ?? t;
+let dress = t => t;                                                        // glyphs.js puts the controller's own buttons into the texts
+export const tr = t => dress((lang === 'en' ? EN[t] : HI[t]) ?? t);
+const redraw = () => document.querySelectorAll('[data-say]').forEach(e => (e.textContent = tr(e.dataset.say)));
+export function setDress(f) { dress = f; redraw(); }
 export function setText(el, key) { el.dataset.say = key; el.textContent = tr(key); }                 // text that must change at once when the language changes
-export function setLang(l) { lang = l; try { localStorage.setItem('larpit-lang', l); } catch { /* fine, just not remembered */ } document.querySelectorAll('[data-say]').forEach(e => (e.textContent = tr(e.dataset.say))); }
+export function setLang(l) { lang = l; try { localStorage.setItem('larpit-lang', l); } catch { /* fine, just not remembered */ } redraw(); }
 
 // Lines written in Hinglish, in English
 export const EN = {
@@ -96,3 +99,4 @@ Object.assign(HI, {
   'Soap: left, right, left, right': 'Sabun: left, right, left, right', 'Soap': 'Sabun', 'Water': 'Paani', 'Hold: scoop water': 'Dabaye rakho: paani lo', 'Hold Space to scoop, let go in the green': 'Space dabaye rakho, green mein chhodo', 'Fresh!': 'Fresh!', 'Too much! On the floor': 'Zyada! Sab floor pe', 'Just a few drops': 'Bas do boond', 'Follow the arrows with the comb': 'Arrows ke saath comb karo', 'Other way!': 'Ulta ho gaya!', 'Looking sharp': 'Ekdum hero',
   'Run around, move the iron': 'Room mein bhaago, iron chalao', 'Use what is near, hold to scoop and spray': 'Paas wali cheez use karo, paani aur perfume ke liye dabaye rakho', 'Soap and comb: follow the arrows': 'Sabun aur comb: arrows ke saath', 'Controller: left stick or D-pad to move, soap, comb and iron · A to use, scoop and spray': 'Controller: left stick ya D-pad se chalo, sabun, comb aur iron · A se use, paani aur spray', 'Face wash': 'Muh dhona', 'Hair': 'Baal', 'The market': 'Bazaar',
 });
+Object.assign(HI, { 'This controller is not supported by your browser': 'Yeh controller browser support nahi karta' });
