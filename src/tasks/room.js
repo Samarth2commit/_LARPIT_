@@ -10,16 +10,17 @@ import { buzz } from '../haptics.js';
 import { later } from '../state.js';
 import { tr, setText } from '../lang.js';
 import { useKey } from '../glyphs.js';
-// x, z = where he stands. fx, fz = what he looks at. open = how the place moves, k goes from 0 to 1
+import { nearest, gap, towards } from '../reach.js';
+// box = the space it takes on the floor: he can use it from every side. x, z = where a click sends him. fx, fz = what he looks at. open = how the place moves, k goes from 0 to 1
 export const SPOTS = [
-  { n: 'Bed', x: -3.5, z: -2.05, fx: -3.6, fz: -3.4, y: .9, open: (P, k) => { P.blanket.position.y = .72 + k * .75; P.blanket.rotation.x = -k * .7; P.pillow.rotation.z = k * .6; } },
-  { n: 'Desk drawer', x: .85, z: -2.75, fx: .85, fz: -3.6, y: .8, open: (P, k) => (P.drawer.position.z = -3.62 + k * .42) },
-  { n: 'Laundry', x: -4.3, z: -.75, fx: -5.27, fz: -.75, y: .95, open: (P, k, t) => { P.clothes.position.y = .8 + k * (.35 + Math.abs(Math.sin(t * 9)) * .25); P.clothes.rotation.y = k * t * 4; } },
-  { n: 'Shoe rack', x: -4.45, z: 3.5, fx: -5.35, fz: 3.5, y: 1, open: (P, k, t) => (P.rack.rotation.z = Math.sin(t * 24) * .05 * k) },
-  { n: 'Kit bag', x: 2.38, z: 2.3, fx: 2.38, fz: 3.1, y: .7, open: (P, k) => (P.lid.rotation.x = -k * 1.9) },
-  { n: 'Pizza box', x: -1.78, z: 2.3, fx: -1.78, fz: 3.1, y: .5, say: 'Pizza? Kab ka hai yeh?', open: (P, k) => (P.pizza.rotation.x = -k * 1.5) },
-  { n: 'Beanbag', x: 1.75, z: -.6, fx: 2.7, fz: -.78, y: .7, open: (P, k) => { P.beanbag.rotation.z = -k * .8; P.beanbag.position.y = k * .22; } },
-  { n: 'Roommate', x: 3.7, z: 1.3, fx: 5.1, fz: 1, y: 1, say: 'Sone de yaar…', open: (P, k, t) => { P.mate.position.y = .72 + k * .16 + Math.sin(t * 20) * .03 * k; P.head.position.y = Math.sin(t * 14) * .03 * k; } },
+  { n: 'Bed', box: WALLS[0], x: -3.5, z: -2.05, fx: -3.6, fz: -3.4, y: .9, open: (P, k) => { P.blanket.position.y = .72 + k * .75; P.blanket.rotation.x = -k * .7; P.pillow.rotation.z = k * .6; } },
+  { n: 'Desk drawer', box: WALLS[2], x: .85, z: -2.75, fx: .85, fz: -3.6, y: .8, open: (P, k) => (P.drawer.position.z = -3.62 + k * .42) },
+  { n: 'Laundry', box: WALLS[5], x: -4.3, z: -.75, fx: -5.27, fz: -.75, y: .95, open: (P, k, t) => { P.clothes.position.y = .8 + k * (.35 + Math.abs(Math.sin(t * 9)) * .25); P.clothes.rotation.y = k * t * 4; } },
+  { n: 'Shoe rack', box: WALLS[6], x: -4.45, z: 3.5, fx: -5.35, fz: 3.5, y: 1, open: (P, k, t) => (P.rack.rotation.z = Math.sin(t * 24) * .05 * k) },
+  { n: 'Kit bag', box: WALLS[7], x: 2.38, z: 2.3, fx: 2.38, fz: 3.1, y: .7, open: (P, k) => (P.lid.rotation.x = -k * 1.9) },
+  { n: 'Pizza box', box: WALLS[8], x: -1.78, z: 2.3, fx: -1.78, fz: 3.1, y: .5, say: 'Pizza? Kab ka hai yeh?', open: (P, k) => (P.pizza.rotation.x = -k * 1.5) },
+  { n: 'Beanbag', box: WALLS[9], x: 1.75, z: -.6, fx: 2.7, fz: -.78, y: .7, open: (P, k) => { P.beanbag.rotation.z = -k * .8; P.beanbag.position.y = k * .22; } },
+  { n: 'Roommate', box: WALLS[4], x: 3.7, z: 1.3, fx: 5.1, fz: 1, y: 1, say: 'Sone de yaar…', open: (P, k, t) => { P.mate.position.y = .72 + k * .16 + Math.sin(t * 20) * .03 * k; P.head.position.y = Math.sin(t * 14) * .03 * k; } },
 ];
 const ITEMS = [
   ['🏏', 'Bat mil gaya!', () => bat(null)],
@@ -32,14 +33,14 @@ export default function (ctx) {
   const collected = new Set();
   shiftable(true, false, .8); speak('Bat kahan hai? Shoes? Keys?!'); lalit.talk(1.6);
   const spots = SPOTS.map(s => ({ ...s, k: 0, item: -1, seen: false })); mix(spots.filter(s => s.n !== 'Pizza box')).slice(0, 3).forEach((s, i) => (s.item = i));
-  const closet = { n: 'Wardrobe', x: 3.6, z: -2.95, fx: 3.6, fz: -4, y: 1.7, closet: true };
+  const closet = { n: 'Wardrobe', box: WALLS[3], x: 3.6, z: -2.95, fx: 3.6, fz: -4, y: 1.7, closet: true };
   const L = ctx.layer; L.innerHTML = `<div class="found">${ITEMS.map(i => `<span>${i[0]}</span>`).join('')}<span>👕</span></div><div class="tag" hidden></div>`; const found = L.firstChild, tag = L.lastChild, v = new THREE.Vector3();
   const mark = live(group()); ring(.34, .035, glow(0xffd257), 0, .05, 0, mark).rotation.x = Math.PI / 2; const pads = () => showPad(mode === 'room' ? [['←', 'ArrowLeft'], ['↑', 'ArrowUp'], ['↓', 'ArrowDown'], ['→', 'ArrowRight'], ['Search', 'Space']] : [['←', 'ArrowLeft'], ['Take it', 'Space'], ['→', 'ArrowRight']], true); pads();
-  const near = () => { let b = null, d = 1.05; for (const s of [...spots, closet]) { if (s.seen || (s.closet && wardrobeDone)) continue; const q = Math.hypot(s.x - r.position.x, s.z - r.position.z); if (q < d) { d = q; b = s; } } return b; };
+  const near = () => nearest([...spots, closet].filter(s => !s.seen && !(s.closet && wardrobeDone)), r.position.x, r.position.z, face);
   const got = i => { if (collected.has(i)) return; collected.add(i); buzz(i === 3 ? 'equip' : 'pick'); found.children[i].className = 'on'; if (collected.size === 4 && !transitioning) { transitioning = true; lalit.play('cheer'); later(900, ctx.done); busy = 9; } };
   const search = s => {
     goal = null; if (s.closet) { mode = 'closet'; pads(); r.visible = false; sfx('door'); setText(document.getElementById('hint'), '← → to look through · Space to take'); later(250, () => speak('Blue jersey. Number 5. Kahan hai?')); return; }
-    busy = 1; s.on = true; face = Math.atan2(s.fx - s.x, s.fz - s.z); r.position.set(s.x, 0, s.z); lalit.play('search'); sfx('drag'); s.did = false;
+    busy = 1; s.on = true; face = towards(s, r.position.x, r.position.z); lalit.play('search'); sfx('drag'); s.did = false;
   };
   const reveal = s => {
     s.did = s.seen = true;
@@ -76,7 +77,7 @@ export default function (ctx) {
       if (mode === 'room' && busy <= 0) {
         let [ax, ay] = ctx.blocked ? [0, 0] : axis(), dx = 0, dz = 0; const c = Math.cos(view.yaw), s = Math.sin(view.yaw);
         if (ax || ay) { goal = null; const l = Math.hypot(ax, ay); dx = (ax * c - ay * s) / l; dz = (-ax * s - ay * c) / l; }
-        else if (goal && !ctx.blocked) { dx = goal.x - r.position.x; dz = goal.z - r.position.z; const l = Math.hypot(dx, dz); if (l < .14 || stuck > .35) { const g = goal; goal = null; dx = dz = 0; const q = near(); if (g.s && q === g.s) search(q); } else { dx /= l; dz /= l; } }
+        else if (goal && !ctx.blocked) { dx = goal.x - r.position.x; dz = goal.z - r.position.z; const l = Math.hypot(dx, dz); if (goal.s && gap(goal.s, r.position.x, r.position.z) < .5) { search(goal.s); dx = dz = 0; } else if (l < .14 || stuck > .35) { const g = goal; goal = null; dx = dz = 0; if (g.s && near() === g.s) search(g.s); } else { dx /= l; dz /= l; } }
         if (dx || dz) {
           const sp = 4.7 * dt, ox = r.position.x, oz = r.position.z; if (!blocked(ox + dx * sp, oz)) r.position.x += dx * sp; if (!blocked(r.position.x, oz + dz * sp)) r.position.z += dz * sp;
           const m = Math.hypot(r.position.x - ox, r.position.z - oz); stuck = m < sp * .35 ? stuck + dt : 0; face = Math.atan2(dx, dz); lalit.play('run', .95); if (lalit.rig.mood !== 'cross') lalit.face('cross'); if ((step += m) > 1.2) { step = 0; sfx('step'); puff(r.position.x, .06, r.position.z, { n: 2, size: .07, speed: .5 }); }

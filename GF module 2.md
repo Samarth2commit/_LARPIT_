@@ -95,3 +95,20 @@ On 25 December, heuris.live returned HTTP 200, but its JavaScript did not contai
 - [x] Controller notice with the brand, and the right button symbols in every prompt
 - [x] Ria: new look, expressions and a close-up at the cafe. Her voice is a lower, slower, softer version of the same recordings (`WARM` in `scripts/voices.mjs`)
 - [ ] Listen to Ria. Feel the vibration on an Android phone and a real controller. iPhones do not allow web vibration
+
+# Phases 7 to 12: the team's list of 26 December
+
+| Phase | Goal | State |
+|---|---|---|
+| 7 | Every object can be used from every side | Done |
+| 8 | Stronger vibration, PlayStation too, in all of Module 1, and on every phone call | Next |
+| 9 | Ria: new face, expressions and voice | Open |
+| 10 | Flowers fall off one by one in the market. Empty bouquet: a slap | Open |
+| 11 | A real cafe, closed on all sides, with a proper name | Open |
+| 12 | Find Ria: check the tables one by one | Open |
+
+## Phase 7: use objects from every side
+
+- [x] `src/reach.js` measures the distance to the edge of a thing, not to one fixed spot. Between two things, the one he looks at wins
+- [x] Used in the morning room, in getting ready, and later in the cafe
+- [x] Checked in Chrome: 27 places around 10 objects in both rooms, and click-to-walk from behind

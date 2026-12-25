@@ -11,16 +11,18 @@ import { buzz, rumble } from '../haptics.js';
 import { later, award } from '../state.js';
 import { tr, setText } from '../lang.js';
 import { useKey } from '../glyphs.js';
+import { nearest, gap, towards } from '../reach.js';
 const NAVY = 0x1b3358, hint = t => setText(document.getElementById('hint'), t), HOME = 'Move: arrows or click · Space: use what is near';
 const JOBS = [['face', '🧼'], ['hair', '💇'], ['shirt', '👔'], ['iron', '🔥'], ['perfume', '✨']];
-// Where the jobs are. need = what must be done before. x, z = where he stands, fx, fz = what he looks at
+// Where the jobs are. need = what must be done before. box = the space on the floor, usable from every side. x, z = where a click sends him, fx, fz = the thing itself
+const BOARD = [-.65, 1.05, 3.05, 3.65];
 const STATIONS = [
-  { job: 'face', n: 'Wash your face', x: -5.15, z: DOOR.z, fx: -5.85, fz: DOOR.z, y: 1.7, need: [] },
-  { job: 'hair', n: 'Comb your hair', x: -5.1, z: 2.3, fx: -5.85, fz: 2.3, y: 1.75, need: [] },
-  { job: 'iron', n: 'Iron the shirt', x: .2, z: 2.55, fx: .2, fz: 3.35, y: 1.15, need: ['shirt'], no: 'Find the navy shirt first' },
-  { job: 'perfume', n: 'Perfume', x: -1.7, z: -3.05, fx: -1.95, fz: -4, y: 1.35, need: ['face', 'hair', 'iron'], no: 'Perfume comes last' },
+  { job: 'face', box: [-6, -5.7, .5, 1.7], n: 'Wash your face', x: -5.15, z: DOOR.z, fx: -5.85, fz: DOOR.z, y: 1.7, need: [] },
+  { job: 'hair', box: [-6, -5.7, 1.95, 2.65], n: 'Comb your hair', x: -5.1, z: 2.3, fx: -5.85, fz: 2.3, y: 1.75, need: [] },
+  { job: 'iron', box: BOARD, n: 'Iron the shirt', x: .2, z: 2.55, fx: .2, fz: 3.35, y: 1.15, need: ['shirt'], no: 'Find the navy shirt first' },
+  { job: 'perfume', box: WALLS[1], n: 'Perfume', x: -1.7, z: -3.05, fx: -1.95, fz: -4, y: 1.35, need: ['face', 'hair', 'iron'], no: 'Perfume comes last' },
 ];
-const BOARD = [-.65, 1.05, 3.05, 3.65], blocked = (x, z) => x < -5.6 || x > 5.7 || z < -4.2 || z > 4.2 || [...WALLS, BOARD].some(w => x > w[0] - .24 && x < w[1] + .24 && z > w[2] - .24 && z < w[3] + .24);
+const blocked = (x, z) => x < -5.6 || x > 5.7 || z < -4.2 || z > 4.2 || [...WALLS, BOARD].some(w => x > w[0] - .24 && x < w[1] + .24 && z > w[2] - .24 && z < w[3] + .24);
 
 // The room. st = what is done, where he stands and where the shirt is. It is built again after every close-up.
 function room(ctx, st, start) {
@@ -33,12 +35,12 @@ function room(ctx, st, start) {
   const spots = SPOTS.map((s, i) => ({ ...s, k: 0, i })), places = [...spots, ...STATIONS], usable = s => (s.job ? !D.has(s.job) : !D.has('shirt') && !st.seen.has(s.i)), ready = s => !s.need || s.need.every(j => D.has(j));
   const arrows = STATIONS.map(s => { const g = live(group()); const c = cyl(.17, .001, .3, glow(0xffd257), 0, 0, 0, g, 4); c.castShadow = false; g.position.set(s.fx + (s.fx < -5 ? .45 : 0), s.y + .5, s.fz); return g; });
   L.innerHTML = `<div class="found">${JOBS.map(([j, i]) => `<span class="${D.has(j) ? 'on' : ''}">${i}</span>`).join('')}</div><div class="tag" hidden></div>`; const found = L.firstChild, tag = L.lastChild, mark = live(group()); ring(.34, .035, glow(0xffd257), 0, .05, 0, mark).rotation.x = Math.PI / 2;
-  const near = () => { let b = null, d = 1.05; for (const s of places) { if (!usable(s)) continue; const q = Math.hypot(s.x - r.position.x, s.z - r.position.z); if (q < d) { d = q; b = s; } } return b; };
+  const near = () => nearest(places.filter(usable), r.position.x, r.position.z, face, s => (ready(s) ? 0 : .5));
   const use = s => {
-    goal = null; if (busy > 0 || over) return; face = Math.atan2(s.fx - s.x, s.fz - s.z);
-    if (!s.job) { busy = .75; on = s; r.position.set(s.x, 0, s.z); lalit.play('search'); sfx('drag'); buzz('step'); return; }
+    goal = null; if (busy > 0 || over) return; const { x, z } = r.position; face = towards(s, x, z);
+    if (!s.job) { busy = .75; on = s; lalit.play('search'); sfx('drag'); buzz('step'); return; }
     if (!ready(s)) { ctx.float(s.no, 'warn'); sfx('bad'); return; }
-    over = true; r.position.set(s.x, 0, s.z); r.rotation.y = face; Object.assign(st, { x: s.x, z: s.z, face: face + Math.PI }); buzz('pick'); sfx(s.job === 'face' ? 'door' : 'pop'); lalit.play('point'); later(300, () => start(s.job));
+    over = true; r.rotation.y = face; Object.assign(st, { x, z, face: face + Math.PI }); buzz('pick'); sfx(s.job === 'face' ? 'door' : 'pop'); lalit.play('point'); later(300, () => start(s.job));
   };
   const reveal = s => {
     st.seen.add(s.i);
@@ -61,7 +63,7 @@ function room(ctx, st, start) {
       if (busy <= 0 && !over) {
         let [ax, ay] = axis(), dx = 0, dz = 0; const c = Math.cos(view.yaw), s = Math.sin(view.yaw);
         if (ax || ay) { goal = null; const l = Math.max(1, Math.hypot(ax, ay)); dx = (ax * c - ay * s) / l; dz = (-ax * s - ay * c) / l; }
-        else if (goal) { dx = goal.x - r.position.x; dz = goal.z - r.position.z; const l = Math.hypot(dx, dz); if (l < .14 || stuck > .35) { const g = goal; goal = null; dx = dz = 0; const q = near(); if (g.s && q === g.s) use(q); } else { dx /= l; dz /= l; } }
+        else if (goal) { dx = goal.x - r.position.x; dz = goal.z - r.position.z; const l = Math.hypot(dx, dz); if (goal.s && gap(goal.s, r.position.x, r.position.z) < .5) { use(goal.s); dx = dz = 0; } else if (l < .14 || stuck > .35) { const g = goal; goal = null; dx = dz = 0; if (g.s && near() === g.s) use(g.s); } else { dx /= l; dz /= l; } }
         if (dx || dz) {
           const sp = 5 * dt, ox = r.position.x, oz = r.position.z; if (!blocked(ox + dx * sp, oz)) r.position.x += dx * sp; if (!blocked(r.position.x, oz + dz * sp)) r.position.z += dz * sp;
           const m = Math.hypot(r.position.x - ox, r.position.z - oz); stuck = m < sp * .35 ? stuck + dt : 0; face = Math.atan2(dx, dz); lalit.play('run', .95); if ((step += m) > 1.2) { step = 0; sfx('step'); puff(r.position.x, .06, r.position.z, { n: 2, size: .07, speed: .5 }); }
